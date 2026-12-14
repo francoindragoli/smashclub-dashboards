@@ -1,5 +1,5 @@
 {
-  "generado": "2026-12-14T19:38:09",
+  "generado": "2026-12-14T20:06:53",
   "meses": {
     "enero2026": {
       "label": "Enero 2026",
@@ -465,6 +465,7 @@
           "Cheese Burger": 272,
           "Sweet Alabama": 160,
           "Burnin Joe": 159,
+          "Hot Honey Ranch": 93,
           "Biggie": 90,
           "Denver": 13,
           "7th Street": 1
@@ -472,7 +473,7 @@
         "jr": 1294,
         "doble": 1721,
         "xl": 169,
-        "total": 3201,
+        "total": 3294,
         "acompanante": {
           "Con Papas": 2975,
           "Sin Papas": 302,
@@ -530,13 +531,14 @@
           "Cheese Burger": 532,
           "Burnin Joe": 290,
           "Sweet Alabama": 252,
+          "Hot Honey Ranch": 248,
           "Biggie": 113,
           "Denver": 21
         },
         "jr": 2179,
         "doble": 3122,
         "xl": 451,
-        "total": 5729,
+        "total": 5977,
         "acompanante": {
           "Con Papas": 5881,
           "Sin Papas": 60,
