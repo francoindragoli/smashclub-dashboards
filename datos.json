@@ -1,5 +1,5 @@
 {
-  "generado": "2026-09-04T11:45:33",
+  "generado": "2026-12-14T19:27:56",
   "meses": {
     "enero2026": {
       "label": "Enero 2026",
@@ -260,20 +260,21 @@
           "John Bacon": 559,
           "L.A Americana": 391,
           "Cheese Burger": 286,
-          "PROMO CHEESE BURGER PEYA": 191,
           "Sweet Alabama": 186,
           "Burnin Joe": 142,
           "Biggie": 97,
+          "Joven": 84,
+          "Joven Medio": 21,
           "Denver": 6
         },
-        "jr": 1600,
+        "jr": 1336,
         "doble": 1641,
         "xl": 162,
-        "total": 3403,
+        "total": 3317,
         "acompanante": {
           "Con Papas": 3040,
           "Sin Papas": 148,
-          "Aros de Cebolla": 0
+          "Aros de Cebolla": 31
         },
         "pan": {
           "Pan Regular": 3146,
@@ -281,12 +282,11 @@
         },
         "salsa": {
           "Salsa CDL": 444,
-          "Cebolla Caramelizada": 223,
-          "Sin Salsa / Otra": 12
+          "Cebolla Caramelizada": 223
         },
         "ventaTotal": 61466320,
         "totalDocs": 3014,
-        "ticketPromedio": 20394,
+        "ticketPromedio": 20393,
         "ventaDias": [
           8954832,
           7813728,
@@ -335,21 +335,13 @@
           0.006
         ],
         "biggie": {
-          "L.A Americana": 20,
           "Gollum": 10,
           "Sweet Alabama": 9,
-          "Crispy Bliss": 7,
-          "Cheese Burger": 4
+          "Cheese Burger": 4,
+          "L.A Americana": 20,
+          "Crispy Bliss": 7
         },
-        "formasPago": {
-          "PedidosYa": 25022090,
-          "MercadoPago": 20662815,
-          "Efectivo": 9939555,
-          "Crédito": 3816310,
-          "Débito": 1855350,
-          "Otros": 89800,
-          "MasDelivery": 80400
-        }
+        "formasPago": null
       },
       "puntilla": {
         "burgers": {
@@ -363,14 +355,14 @@
           "Biggie": 99,
           "Denver": 35
         },
-        "jr": 2659,
+        "jr": 2612,
         "doble": 3405,
         "xl": 469,
         "total": 6533,
         "acompanante": {
           "Con Papas": 6471,
           "Sin Papas": 136,
-          "Aros de Cebolla": 0
+          "Aros de Cebolla": 17
         },
         "pan": {
           "Pan Regular": 6433,
@@ -378,12 +370,11 @@
         },
         "salsa": {
           "Salsa CDL": 1287,
-          "Cebolla Caramelizada": 385,
-          "Sin Salsa / Otra": 49
+          "Cebolla Caramelizada": 385
         },
         "ventaTotal": 104562389,
         "totalDocs": 3432,
-        "ticketPromedio": 30467,
+        "ticketPromedio": 30466,
         "ventaDias": [
           10583199,
           12512130,
@@ -428,22 +419,14 @@
           2.215
         ],
         "biggie": {
-          "Crispy Bliss": 14,
-          "L.A Americana": 10,
-          "Sweet Alabama": 6,
           "Gollum": 5,
+          "Sweet Alabama": 6,
           "Cheese Burger": 4,
+          "L.A Americana": 10,
+          "Crispy Bliss": 14,
           "Burnin Joe": 1
         },
-        "formasPago": {
-          "MercadoPago": 37920990,
-          "PedidosYa": 31256635,
-          "Efectivo": 23592970,
-          "Débito": 9021620,
-          "Crédito": 2736180,
-          "Otros": 25880,
-          "MasDelivery": 11650
-        }
+        "formasPago": null
       }
     },
     "abril2026": {
