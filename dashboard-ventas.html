@@ -144,6 +144,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     <div class="ch-wrap h160" id="c-biggie-wrap"><canvas id="c-biggie"></canvas></div>
     <div id="c-biggie-empty" class="no-data" style="display:none">Sin datos disponibles</div>
   </div>
+  <div class="section" id="c-sanguches-section" style="display:none">
+    <div class="stitle">Sanguches Ciudad</div>
+    <div id="c-sanguches-list" style="font-size:13px;line-height:1.8"></div>
+  </div>
+  <div class="section" id="c-tostados-section" style="display:none">
+    <div class="stitle">Tostados</div>
+    <div id="c-tostados-list" style="font-size:13px;line-height:1.8"></div>
+  </div>
   <div class="section" id="c-pagos-section" style="display:none">
     <div class="stitle">Medios de Pago</div>
     <div class="g2" style="align-items:start">
@@ -197,6 +205,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     <div class="stitle">Variantes Biggie</div>
     <div class="ch-wrap h160" id="p-biggie-wrap"><canvas id="p-biggie"></canvas></div>
     <div id="p-biggie-empty" class="no-data" style="display:none">Sin datos disponibles</div>
+  </div>
+  <div class="section" id="p-tostados-section" style="display:none">
+    <div class="stitle">Tostados</div>
+    <div id="p-tostados-list" style="font-size:13px;line-height:1.8"></div>
   </div>
   <div class="section" id="p-pagos-section" style="display:none">
     <div class="stitle">Medios de Pago</div>
@@ -336,8 +348,8 @@ const MESES = {
       marzo2026: {
         label: 'Marzo 2026', dias: 31, diasCount: [5, 5, 4, 4, 4, 4, 5],
         ciudad: {
-          burgers: {'Crispy Bliss':847, 'Gollum Signature':698, 'John Bacon':559, 'L.A Americana':391, 'Cheese Burger':286, 'Sweet Alabama':186, 'Burnin Joe':142, 'Biggie':97, 'Joven':84, 'Joven Medio':21, 'Denver':6},
-          jr:1336, doble:1641, xl:162, total:3317,
+          burgers: {'Crispy Bliss':847, 'Gollum Signature':698, 'John Bacon':559, 'L.A Americana':391, 'Cheese Burger':286, 'Sweet Alabama':186, 'Burnin Joe':142, 'Biggie':97, 'Denver':6},
+          jr:1336, doble:1641, xl:162, total:3212,
           acompanante:{'Con Papas':3040, 'Sin Papas':148, 'Aros de Cebolla':31},
           pan:{'Pan Regular':3146, 'Pan Sin Gluten':62},
           salsa:{'Salsa CDL':444, 'Cebolla Caramelizada':223},
@@ -348,6 +360,8 @@ const MESES = {
           horaLabels:['9h', '10h', '11h', '12h', '13h', '14h', '15h', '16h', '17h', '18h', '19h', '20h', '21h', '22h', '23h', '0h', '1h'],
           horaVentas:[0.14, 0.483, 0.609, 2.706, 4.657, 3.704, 2.407, 1.796, 1.211, 1.249, 2.21, 5.201, 13.297, 14.717, 5.272, 1.802, 0.006]
           ,biggie:{'Gollum':10, 'Sweet Alabama':9, 'Cheese Burger':4, 'L.A Americana':20, 'Crispy Bliss':7}
+          ,sanguches:{'Joven':84, 'Crudeli':30, 'Joven Medio':21, 'Crocante':17}
+          ,tostados:{'Lomito Y Huevo':158, 'Lomito':46, 'Bacon Y Tomate':30}
           ,formasPago:null
         },
         puntilla: {
@@ -363,40 +377,44 @@ const MESES = {
           horaLabels:['10h', '11h', '12h', '13h', '14h', '15h', '16h', '17h', '18h', '19h', '20h', '21h', '22h', '23h', '0h'],
           horaVentas:[0.008, 0.068, 1.469, 7.401, 8.033, 4.053, 1.03, 0.392, 0.69, 1.842, 12.084, 30.234, 23.782, 11.261, 2.215]
           ,biggie:{'Gollum':5, 'Sweet Alabama':6, 'Cheese Burger':4, 'L.A Americana':10, 'Crispy Bliss':14, 'Burnin Joe':1}
+          ,tostados:{'Lomito':5, 'Lomito Y Huevo':2, 'Bacon Y Tomate':1}
           ,formasPago:null
         }
       },
       abril2026: {
         label: 'Abril 2026', dias: 30, diasCount: [4, 4, 5, 5, 4, 4, 4],
         ciudad: {
-          burgers: {'Crispy Bliss':905, 'Gollum Signature':691, 'John Bacon':506, 'L.A Americana':404, 'Cheese Burger':272, 'Sweet Alabama':160, 'Burnin Joe':159, 'Hot Honey Ranch':93, 'Biggie':90, 'Denver':13, '7TH STREET':1},
-          jr:1404, doble:1721, xl:169, total:3294,
-          acompanante:{'Con Papas':2975, 'Sin Papas':302, 'Aros de Cebolla':0},
+          burgers: {'Crispy Bliss':905, 'Gollum Signature':691, 'John Bacon':506, 'L.A Americana':404, 'Cheese Burger':272, 'Sweet Alabama':160, 'Burnin Joe':159, 'Biggie':90, 'Denver':13, '7th Street':1},
+          jr:1294, doble:1721, xl:169, total:3201,
+          acompanante:{'Con Papas':2975, 'Sin Papas':302, 'Aros de Cebolla':44},
           pan:{'Pan Regular':3182, 'Pan Sin Gluten':111},
-          salsa:{'Salsa CDL':450, 'Cebolla Caramelizada':210, 'Sin Salsa / Otra':13},
+          salsa:{'Salsa CDL':450, 'Cebolla Caramelizada':210},
           ventaTotal:60650860,
           totalDocs:2517,
           ticketPromedio:24096,
           ventaDias:[4811800, 6063365, 8311510, 11579920, 13015110, 9970690, 6898465],
-          horaLabels:['9h', '10h', '11h', '12h', '13h', '14h', '15h', '16h', '17h', '18h', '19h', '20h', '21h', '22h', '23h', '0h', '1h'],
-          horaVentas:[0.153, 0.265, 0.601, 2.19, 6.019, 4.548, 1.922, 1.236, 0.977, 1.086, 1.772, 6.119, 14.951, 13.236, 4.959, 0.614, 0.002]
-          ,biggie:{'L.A Americana':36, 'Gollum':20, 'Sweet Alabama':16, 'Crispy Bliss':9, 'Cheese Burger':8, 'Burnin Joe':1}
-          ,formasPago:{'PedidosYa':24094600, 'MercadoPago':19619590, 'Efectivo':9274110, 'Crédito':3882240, 'Débito':2645340, 'MasDelivery':1017820, 'Otros':117160}
+          horaLabels:[],
+          horaVentas:[]
+          ,biggie:{'Gollum':20, 'Sweet Alabama':16, 'Cheese Burger':8, 'L.A Americana':36, 'Crispy Bliss':9, 'Burnin Joe':1}
+          ,sanguches:{'Joven':67, 'Joven Medio':36, 'Crudeli':24, 'Crocante':13}
+          ,tostados:{'Lomito Y Huevo':151, 'Lomito':36, 'Bacon Y Tomate':35}
+          ,formasPago:null
         },
         puntilla: {
-          burgers: {'Gollum Signature':1417, 'Crispy Bliss':1390, 'John Bacon':1011, 'L.A Americana':703, 'Cheese Burger':532, 'Burnin Joe':290, 'Sweet Alabama':252, 'Hot Honey Ranch':248, 'Biggie':113, 'Denver':21},
-          jr:2404, doble:3122, xl:451, total:5977,
-          acompanante:{'Con Papas':5881, 'Sin Papas':60, 'Aros de Cebolla':0},
+          burgers: {'Gollum Signature':1417, 'Crispy Bliss':1390, 'John Bacon':1011, 'L.A Americana':703, 'Cheese Burger':532, 'Burnin Joe':290, 'Sweet Alabama':252, 'Biggie':113, 'Denver':21},
+          jr:2179, doble:3122, xl:451, total:5729,
+          acompanante:{'Con Papas':5881, 'Sin Papas':60, 'Aros de Cebolla':33},
           pan:{'Pan Regular':5872, 'Pan Sin Gluten':76},
-          salsa:{'Salsa CDL':931, 'Cebolla Caramelizada':403, 'Sin Salsa / Otra':18},
+          salsa:{'Salsa CDL':931, 'Cebolla Caramelizada':403},
           ventaTotal:99524169,
           totalDocs:3047,
           ticketPromedio:32663,
           ventaDias:[4888325, 7870940, 13606105, 18521569, 22105490, 20194010, 12337730],
           horaLabels:['10h', '11h', '12h', '13h', '14h', '15h', '16h', '17h', '18h', '19h', '20h', '21h', '22h', '23h', '0h'],
           horaVentas:[0.012, 0.008, 1.89, 7.283, 6.336, 2.587, 1.007, 0.784, 0.656, 3.075, 12.413, 29.958, 21.356, 10.487, 1.672]
-          ,biggie:{'L.A Americana':43, 'Crispy Bliss':29, 'Gollum':18, 'Sweet Alabama':11, 'Cheese Burger':11, 'Burnin Joe':1}
-          ,formasPago:{'MercadoPago':35164890, 'PedidosYa':25197309, 'Efectivo':22367080, 'Débito':11373250, 'MasDelivery':4002740, 'Crédito':1418900}
+          ,biggie:{'Gollum':18, 'Sweet Alabama':11, 'Cheese Burger':11, 'L.A Americana':43, 'Crispy Bliss':29, 'Burnin Joe':1}
+          ,tostados:{'Lomito Y Huevo':5, 'Lomito':5, 'Bacon Y Tomate':4}
+          ,formasPago:null
         }
       },
       mayo2026: {
@@ -1003,7 +1021,7 @@ function buildCiudad(){
   // Salsa
   if(loc.salsa){
     const s = loc.salsa;
-    donut('c-salsa',['Salsa CDL','Cebolla Caramelizada','Sin Salsa'],[s['Salsa CDL'],s['Cebolla Caramelizada'],s['Sin Salsa / Otra']],[C.purple,C.yellow,C.teal]);
+    donut('c-salsa',['Salsa CDL','Cebolla Caramelizada','Sin Salsa'],[s['Salsa CDL']||0,s['Cebolla Caramelizada']||0,s['Sin Salsa / Otra']||0],[C.purple,C.yellow,C.teal]);
     document.getElementById('c-salsa-wrap').style.display='block';
     document.getElementById('c-salsa-empty').style.display='none';
   } else {
@@ -1026,6 +1044,30 @@ function buildCiudad(){
   } else {
     document.getElementById('c-biggie-wrap').style.display='none';
     document.getElementById('c-biggie-empty').style.display='block';
+  }
+
+  // Sanguches Ciudad
+  const sang = loc.sanguches;
+  if(sang && Object.keys(sang).length){
+    const total_sang = Object.values(sang).reduce((a,b)=>a+b,0);
+    document.getElementById('c-sanguches-list').innerHTML =
+      Object.entries(sang).map(([k,v])=>`<b>${k}</b>: ${v}`).join(' &nbsp;·&nbsp; ') +
+      `<br><span style="color:#888">Total: ${total_sang}</span>`;
+    document.getElementById('c-sanguches-section').style.display='block';
+  } else {
+    document.getElementById('c-sanguches-section').style.display='none';
+  }
+
+  // Tostados Ciudad
+  const tost_c = loc.tostados;
+  if(tost_c && Object.keys(tost_c).length){
+    const total_tc = Object.values(tost_c).reduce((a,b)=>a+b,0);
+    document.getElementById('c-tostados-list').innerHTML =
+      Object.entries(tost_c).map(([k,v])=>`<b>${k}</b>: ${v}`).join(' &nbsp;·&nbsp; ') +
+      `<br><span style="color:#888">Total: ${total_tc}</span>`;
+    document.getElementById('c-tostados-section').style.display='block';
+  } else {
+    document.getElementById('c-tostados-section').style.display='none';
   }
 
   // Medios de pago
@@ -1081,7 +1123,7 @@ function buildPuntilla(){
   // Salsa
   if(loc.salsa){
     const s = loc.salsa;
-    donut('p-salsa',['Salsa CDL','Cebolla Caramelizada','Sin Salsa'],[s['Salsa CDL'],s['Cebolla Caramelizada'],s['Sin Salsa / Otra']],[C.purple,C.yellow,C.teal]);
+    donut('p-salsa',['Salsa CDL','Cebolla Caramelizada','Sin Salsa'],[s['Salsa CDL']||0,s['Cebolla Caramelizada']||0,s['Sin Salsa / Otra']||0],[C.purple,C.yellow,C.teal]);
     document.getElementById('p-salsa-wrap').style.display='block';
     document.getElementById('p-salsa-empty').style.display='none';
   } else {
@@ -1102,6 +1144,18 @@ function buildPuntilla(){
   } else {
     document.getElementById('p-biggie-wrap').style.display='none';
     document.getElementById('p-biggie-empty').style.display='block';
+  }
+
+  // Tostados Puntilla
+  const tost_p = loc.tostados;
+  if(tost_p && Object.keys(tost_p).length){
+    const total_tp = Object.values(tost_p).reduce((a,b)=>a+b,0);
+    document.getElementById('p-tostados-list').innerHTML =
+      Object.entries(tost_p).map(([k,v])=>`<b>${k}</b>: ${v}`).join(' &nbsp;·&nbsp; ') +
+      `<br><span style="color:#888">Total: ${total_tp}</span>`;
+    document.getElementById('p-tostados-section').style.display='block';
+  } else {
+    document.getElementById('p-tostados-section').style.display='none';
   }
 
   // Medios de pago

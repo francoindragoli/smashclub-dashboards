@@ -1,5 +1,5 @@
 {
-  "generado": "2026-12-14T19:27:56",
+  "generado": "2026-12-14T19:38:09",
   "meses": {
     "enero2026": {
       "label": "Enero 2026",
@@ -263,14 +263,12 @@
           "Sweet Alabama": 186,
           "Burnin Joe": 142,
           "Biggie": 97,
-          "Joven": 84,
-          "Joven Medio": 21,
           "Denver": 6
         },
         "jr": 1336,
         "doble": 1641,
         "xl": 162,
-        "total": 3317,
+        "total": 3212,
         "acompanante": {
           "Con Papas": 3040,
           "Sin Papas": 148,
@@ -340,6 +338,17 @@
           "Cheese Burger": 4,
           "L.A Americana": 20,
           "Crispy Bliss": 7
+        },
+        "sanguches": {
+          "Joven": 84,
+          "Crudeli": 30,
+          "Joven Medio": 21,
+          "Crocante": 17
+        },
+        "tostados": {
+          "Lomito Y Huevo": 158,
+          "Lomito": 46,
+          "Bacon Y Tomate": 30
         },
         "formasPago": null
       },
@@ -426,6 +435,12 @@
           "Crispy Bliss": 14,
           "Burnin Joe": 1
         },
+        "sanguches": null,
+        "tostados": {
+          "Lomito": 5,
+          "Lomito Y Huevo": 2,
+          "Bacon Y Tomate": 1
+        },
         "formasPago": null
       }
     },
@@ -450,19 +465,18 @@
           "Cheese Burger": 272,
           "Sweet Alabama": 160,
           "Burnin Joe": 159,
-          "Hot Honey Ranch": 93,
           "Biggie": 90,
           "Denver": 13,
-          "7TH STREET": 1
+          "7th Street": 1
         },
-        "jr": 1404,
+        "jr": 1294,
         "doble": 1721,
         "xl": 169,
-        "total": 3294,
+        "total": 3201,
         "acompanante": {
           "Con Papas": 2975,
           "Sin Papas": 302,
-          "Aros de Cebolla": 0
+          "Aros de Cebolla": 44
         },
         "pan": {
           "Pan Regular": 3182,
@@ -470,8 +484,7 @@
         },
         "salsa": {
           "Salsa CDL": 450,
-          "Cebolla Caramelizada": 210,
-          "Sin Salsa / Otra": 13
+          "Cebolla Caramelizada": 210
         },
         "ventaTotal": 60650860,
         "totalDocs": 2517,
@@ -485,61 +498,28 @@
           9970690,
           6898465
         ],
-        "horaLabels": [
-          "9h",
-          "10h",
-          "11h",
-          "12h",
-          "13h",
-          "14h",
-          "15h",
-          "16h",
-          "17h",
-          "18h",
-          "19h",
-          "20h",
-          "21h",
-          "22h",
-          "23h",
-          "0h",
-          "1h"
-        ],
-        "horaVentas": [
-          0.153,
-          0.265,
-          0.601,
-          2.19,
-          6.019,
-          4.548,
-          1.922,
-          1.236,
-          0.977,
-          1.086,
-          1.772,
-          6.119,
-          14.951,
-          13.236,
-          4.959,
-          0.614,
-          0.002
-        ],
+        "horaLabels": [],
+        "horaVentas": [],
         "biggie": {
-          "L.A Americana": 36,
           "Gollum": 20,
           "Sweet Alabama": 16,
-          "Crispy Bliss": 9,
           "Cheese Burger": 8,
+          "L.A Americana": 36,
+          "Crispy Bliss": 9,
           "Burnin Joe": 1
         },
-        "formasPago": {
-          "PedidosYa": 24094600,
-          "MercadoPago": 19619590,
-          "Efectivo": 9274110,
-          "Crédito": 3882240,
-          "Débito": 2645340,
-          "MasDelivery": 1017820,
-          "Otros": 117160
-        }
+        "sanguches": {
+          "Joven": 67,
+          "Joven Medio": 36,
+          "Crudeli": 24,
+          "Crocante": 13
+        },
+        "tostados": {
+          "Lomito Y Huevo": 151,
+          "Lomito": 36,
+          "Bacon Y Tomate": 35
+        },
+        "formasPago": null
       },
       "puntilla": {
         "burgers": {
@@ -550,18 +530,17 @@
           "Cheese Burger": 532,
           "Burnin Joe": 290,
           "Sweet Alabama": 252,
-          "Hot Honey Ranch": 248,
           "Biggie": 113,
           "Denver": 21
         },
-        "jr": 2404,
+        "jr": 2179,
         "doble": 3122,
         "xl": 451,
-        "total": 5977,
+        "total": 5729,
         "acompanante": {
           "Con Papas": 5881,
           "Sin Papas": 60,
-          "Aros de Cebolla": 0
+          "Aros de Cebolla": 33
         },
         "pan": {
           "Pan Regular": 5872,
@@ -569,8 +548,7 @@
         },
         "salsa": {
           "Salsa CDL": 931,
-          "Cebolla Caramelizada": 403,
-          "Sin Salsa / Otra": 18
+          "Cebolla Caramelizada": 403
         },
         "ventaTotal": 99524169,
         "totalDocs": 3047,
@@ -619,21 +597,20 @@
           1.672
         ],
         "biggie": {
-          "L.A Americana": 43,
-          "Crispy Bliss": 29,
           "Gollum": 18,
           "Sweet Alabama": 11,
           "Cheese Burger": 11,
+          "L.A Americana": 43,
+          "Crispy Bliss": 29,
           "Burnin Joe": 1
         },
-        "formasPago": {
-          "MercadoPago": 35164890,
-          "PedidosYa": 25197309,
-          "Efectivo": 22367080,
-          "Débito": 11373250,
-          "MasDelivery": 4002740,
-          "Crédito": 1418900
-        }
+        "sanguches": null,
+        "tostados": {
+          "Lomito Y Huevo": 5,
+          "Lomito": 5,
+          "Bacon Y Tomate": 4
+        },
+        "formasPago": null
       }
     },
     "mayo2026": {
