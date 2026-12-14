@@ -60,7 +60,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 
 /* ── CHARTS ── */
 .ch-wrap{position:relative}
-.ch-wrap.h300{height:300px}.ch-wrap.h220{height:220px}.ch-wrap.h180{height:180px}.ch-wrap.h160{height:160px}
+.ch-wrap.h300{height:300px}.ch-wrap.h220{height:220px}.ch-wrap.h180{height:180px}.ch-wrap.h160{height:160px}.ch-wrap.h140{height:140px}
 
 /* ── MISC ── */
 .note{font-size:11px;color:#aaa;font-style:italic;margin-top:6px}
@@ -146,11 +146,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   </div>
   <div class="section" id="c-sanguches-section" style="display:none">
     <div class="stitle">Sanguches Ciudad</div>
-    <div id="c-sanguches-list" style="font-size:13px;line-height:1.8"></div>
+    <div class="ch-wrap h140"><canvas id="c-sang"></canvas></div>
   </div>
   <div class="section" id="c-tostados-section" style="display:none">
     <div class="stitle">Tostados</div>
-    <div id="c-tostados-list" style="font-size:13px;line-height:1.8"></div>
+    <div class="ch-wrap h140"><canvas id="c-tost"></canvas></div>
   </div>
   <div class="section" id="c-pagos-section" style="display:none">
     <div class="stitle">Medios de Pago</div>
@@ -208,7 +208,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   </div>
   <div class="section" id="p-tostados-section" style="display:none">
     <div class="stitle">Tostados</div>
-    <div id="p-tostados-list" style="font-size:13px;line-height:1.8"></div>
+    <div class="ch-wrap h140"><canvas id="p-tost"></canvas></div>
   </div>
   <div class="section" id="p-pagos-section" style="display:none">
     <div class="stitle">Medios de Pago</div>
@@ -1049,10 +1049,7 @@ function buildCiudad(){
   // Sanguches Ciudad
   const sang = loc.sanguches;
   if(sang && Object.keys(sang).length){
-    const total_sang = Object.values(sang).reduce((a,b)=>a+b,0);
-    document.getElementById('c-sanguches-list').innerHTML =
-      Object.entries(sang).map(([k,v])=>`<b>${k}</b>: ${v}`).join(' &nbsp;·&nbsp; ') +
-      `<br><span style="color:#888">Total: ${total_sang}</span>`;
+    barH('c-sang', Object.keys(sang), Object.values(sang), C.purple);
     document.getElementById('c-sanguches-section').style.display='block';
   } else {
     document.getElementById('c-sanguches-section').style.display='none';
@@ -1061,10 +1058,7 @@ function buildCiudad(){
   // Tostados Ciudad
   const tost_c = loc.tostados;
   if(tost_c && Object.keys(tost_c).length){
-    const total_tc = Object.values(tost_c).reduce((a,b)=>a+b,0);
-    document.getElementById('c-tostados-list').innerHTML =
-      Object.entries(tost_c).map(([k,v])=>`<b>${k}</b>: ${v}`).join(' &nbsp;·&nbsp; ') +
-      `<br><span style="color:#888">Total: ${total_tc}</span>`;
+    barH('c-tost', Object.keys(tost_c), Object.values(tost_c), C.yellow);
     document.getElementById('c-tostados-section').style.display='block';
   } else {
     document.getElementById('c-tostados-section').style.display='none';
@@ -1149,10 +1143,7 @@ function buildPuntilla(){
   // Tostados Puntilla
   const tost_p = loc.tostados;
   if(tost_p && Object.keys(tost_p).length){
-    const total_tp = Object.values(tost_p).reduce((a,b)=>a+b,0);
-    document.getElementById('p-tostados-list').innerHTML =
-      Object.entries(tost_p).map(([k,v])=>`<b>${k}</b>: ${v}`).join(' &nbsp;·&nbsp; ') +
-      `<br><span style="color:#888">Total: ${total_tp}</span>`;
+    barH('p-tost', Object.keys(tost_p), Object.values(tost_p), C.yellow);
     document.getElementById('p-tostados-section').style.display='block';
   } else {
     document.getElementById('p-tostados-section').style.display='none';
