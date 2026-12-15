@@ -775,14 +775,24 @@ function buildBurgerDelta(loc, prevLoc, elemId){
 // MEDIOS DE PAGO
 // ═══════════════════════════════════════════════════════
 const PAGOS_COLORS = {
-  'PedidosYa':   '#f0943d',
-  'MercadoPago': '#009ee3',
-  'Efectivo':    '#6ebd89',
-  'Débito':      '#2ec4b6',
-  'Crédito':     '#412d7d',
-  'MasDelivery': '#e05a5a',
-  'Otros':       '#aaaaaa',
+  'PEYA TARJETA':    '#f0943d',
+  'PEYA EFECTIVO':   '#f5b97a',
+  'MERCADOPAGO QR':  '#009ee3',
+  'MERCADOPAGO MANUAL': '#5bbfe8',
+  'EFECTIVO':        '#6ebd89',
+  'DEBITO':          '#2ec4b6',
+  'CREDITO':         '#412d7d',
+  'MASDELIVERY':     '#e05a5a',
+  'MASDELIVERY EFT': '#e8827e',
+  'CUENTA CORRIENTE':'#8b6fbe',
+  'Tarjeta de Credito Frances (Open Pay)': '#c7a8e8',
+  'Tarjeta de Credito Supervielle':        '#a890d0',
+  'Transferencia':   '#56b4a8',
 };
+const PAGOS_FALLBACK = ['#7c6fcd','#e88d5a','#5ac8b4','#d9608e','#8bba62','#e8c34a','#5a9ee8'];
+function pagoColor(label, idx) {
+  return PAGOS_COLORS[label] || PAGOS_FALLBACK[idx % PAGOS_FALLBACK.length];
+}
 
 function buildFormasPago(prefix, fp) {
   const sec = document.getElementById(prefix + '-pagos-section');
@@ -796,7 +806,7 @@ function buildFormasPago(prefix, fp) {
   const labels = sorted.map(x => x[0]);
   const values = sorted.map(x => x[1]);
   const total  = values.reduce((a, b) => a + b, 0);
-  const colors = labels.map(l => PAGOS_COLORS[l] || '#999');
+  const colors = labels.map((l, i) => pagoColor(l, i));
 
   makeChart(prefix + '-pagos', {
     type: 'doughnut',
