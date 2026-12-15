@@ -1,5 +1,5 @@
 {
-  "generado": "2026-12-15T17:25:11",
+  "generado": "2026-12-15T17:33:11",
   "meses": {
     "enero2026": {
       "label": "Enero 2026",
@@ -2319,15 +2319,15 @@
     },
     "diciembre2026": {
       "label": "Diciembre 2026",
-      "dias": 31,
+      "dias": 14,
       "diasCount": [
-        4,
-        5,
-        5,
-        5,
-        4,
-        4,
-        4
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
       ],
       "ciudad": {
         "burgers": {
