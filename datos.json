@@ -1,5 +1,5 @@
 {
-  "generado": "2026-12-15T13:12:49",
+  "generado": "2026-12-15T14:00:45",
   "meses": {
     "enero2026": {
       "label": "Enero 2026",
@@ -1819,6 +1819,690 @@
           "Tarjeta de Credito Supervielle": 796200,
           "MERCADOPAGO MANUAL": 335450,
           "Tarjeta de Credito Frances (Open Pay)": 305140
+        }
+      }
+    },
+    "octubre2026": {
+      "label": "Octubre 2026",
+      "dias": 31,
+      "diasCount": [
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        4
+      ],
+      "ciudad": {
+        "burgers": {
+          "Crispy Bliss": 512,
+          "John Bacon": 342,
+          "Gollum Signature": 339,
+          "L.A Americana": 296,
+          "Cheese Burger": 244,
+          "Sweet Alabama": 121,
+          "Biggie": 116,
+          "Denver": 17
+        },
+        "jr": 976,
+        "doble": 1162,
+        "xl": 47,
+        "total": 1987,
+        "acompanante": {
+          "Con Papas": 2181,
+          "Sin Papas": 149,
+          "Aros de Cebolla": 16
+        },
+        "pan": {
+          "Pan Regular": 2277,
+          "Pan Sin Gluten": 69
+        },
+        "salsa": {
+          "Salsa CDL": 184,
+          "Cebolla Caramelizada": 148
+        },
+        "ventaTotal": 49835650,
+        "totalDocs": 1714,
+        "ticketPromedio": 29075,
+        "ventaDias": [
+          4059694,
+          4009466,
+          4540820,
+          9045152,
+          13736938,
+          9102375,
+          5341205
+        ],
+        "horaLabels": [
+          "9h",
+          "10h",
+          "11h",
+          "12h",
+          "13h",
+          "14h",
+          "15h",
+          "16h",
+          "17h",
+          "18h",
+          "19h",
+          "20h",
+          "21h",
+          "22h",
+          "23h",
+          "0h",
+          "1h"
+        ],
+        "horaVentas": [
+          0.12,
+          0.163,
+          0.348,
+          1.995,
+          5.761,
+          3.632,
+          2.105,
+          1.097,
+          0.906,
+          1.615,
+          1.033,
+          4.265,
+          11.425,
+          10.582,
+          4.313,
+          0.454,
+          0.019
+        ],
+        "biggie": {
+          "Gollum": 32,
+          "Sweet Alabama": 16,
+          "Cheese Burger": 6,
+          "L.A Americana": 40,
+          "Crispy Bliss": 20
+        },
+        "sanguches": {
+          "Joven": 23,
+          "Crudeli": 18
+        },
+        "tostados": {
+          "Lomito Y Huevo": 78,
+          "Lomito Bacon Tomate Y Huevo": 37,
+          "Bacon Y Tomate": 21,
+          "Lomito": 16,
+          "Lomito Lechuga Y Tomate": 10
+        },
+        "formasPago": {
+          "PEYA TARJETA": 17750069,
+          "MERCADOPAGO QR": 16701277,
+          "EFECTIVO": 6906854,
+          "CREDITO": 1767500,
+          "DEBITO": 1766610,
+          "PEYA EFECTIVO": 1724360,
+          "MASDELIVERY": 857300,
+          "MASDELIVERY EFT": 676620,
+          "MERCADOPAGO MANUAL": 662600,
+          "Tarjeta de Credito Frances (Open Pay)": 500200,
+          "Tarjeta de Credito Supervielle": 486500,
+          "CUENTA CORRIENTE": 35760
+        }
+      },
+      "puntilla": {
+        "burgers": {
+          "Crispy Bliss": 975,
+          "Gollum Signature": 850,
+          "L.A Americana": 773,
+          "John Bacon": 612,
+          "Cheese Burger": 503,
+          "Sweet Alabama": 237,
+          "Biggie": 94,
+          "Denver": 39
+        },
+        "jr": 1838,
+        "doble": 2859,
+        "xl": 178,
+        "total": 4083,
+        "acompanante": {
+          "Con Papas": 4822,
+          "Sin Papas": 298,
+          "Aros de Cebolla": 69
+        },
+        "pan": {
+          "Pan Regular": 5028,
+          "Pan Sin Gluten": 167
+        },
+        "salsa": {
+          "Salsa CDL": 551,
+          "Cebolla Caramelizada": 215
+        },
+        "ventaTotal": 98008228,
+        "totalDocs": 2750,
+        "ticketPromedio": 35639,
+        "ventaDias": [
+          8288468,
+          5996430,
+          8819268,
+          13119842,
+          23127261,
+          23565414,
+          15091545
+        ],
+        "horaLabels": [
+          "9h",
+          "10h",
+          "11h",
+          "12h",
+          "13h",
+          "14h",
+          "15h",
+          "16h",
+          "17h",
+          "18h",
+          "19h",
+          "20h",
+          "21h",
+          "22h",
+          "23h",
+          "0h",
+          "1h"
+        ],
+        "horaVentas": [
+          0.068,
+          0.046,
+          0.499,
+          1.982,
+          7.884,
+          6.874,
+          3.034,
+          1.366,
+          1.006,
+          0.907,
+          2.296,
+          12.344,
+          24.617,
+          20.196,
+          12.565,
+          2.303,
+          0.022
+        ],
+        "biggie": {
+          "Gollum": 19,
+          "Sweet Alabama": 12,
+          "Cheese Burger": 6,
+          "L.A Americana": 35,
+          "Crispy Bliss": 18
+        },
+        "sanguches": null,
+        "tostados": {
+          "Lomito Y Huevo": 33,
+          "Lomito": 8,
+          "Bacon Y Tomate": 7,
+          "Lomito Bacon Tomate Y Huevo": 3,
+          "Lomito Lechuga Y Tomate": 1
+        },
+        "formasPago": {
+          "PEYA TARJETA": 30926506,
+          "MERCADOPAGO QR": 29126685,
+          "EFECTIVO": 13970264,
+          "CREDITO": 5810605,
+          "DEBITO": 4650320,
+          "MASDELIVERY EFT": 4321375,
+          "PEYA EFECTIVO": 3775422,
+          "MASDELIVERY": 3636200,
+          "Tarjeta de Credito Supervielle": 1082900,
+          "Tarjeta de Credito Frances (Open Pay)": 406900,
+          "MERCADOPAGO MANUAL": 318400
+        }
+      }
+    },
+    "noviembre2026": {
+      "label": "Noviembre 2026",
+      "dias": 30,
+      "diasCount": [
+        5,
+        4,
+        4,
+        4,
+        4,
+        4,
+        5
+      ],
+      "ciudad": {
+        "burgers": {
+          "Crispy Bliss": 679,
+          "Gollum Signature": 473,
+          "John Bacon": 406,
+          "L.A Americana": 321,
+          "Cheese Burger": 264,
+          "Sweet Alabama": 121,
+          "Biggie": 73,
+          "Denver": 17
+        },
+        "jr": 1006,
+        "doble": 1255,
+        "xl": 49,
+        "total": 2354,
+        "acompanante": {
+          "Con Papas": 2163,
+          "Sin Papas": 210,
+          "Aros de Cebolla": 25
+        },
+        "pan": {
+          "Pan Regular": 2296,
+          "Pan Sin Gluten": 119
+        },
+        "salsa": {
+          "Salsa CDL": 281,
+          "Cebolla Caramelizada": 177
+        },
+        "ventaTotal": 53370567,
+        "totalDocs": 1967,
+        "ticketPromedio": 27132,
+        "ventaDias": [
+          7583618,
+          5964900,
+          6316599,
+          6414291,
+          10470111,
+          8249609,
+          8371437
+        ],
+        "horaLabels": [
+          "9h",
+          "10h",
+          "11h",
+          "12h",
+          "13h",
+          "14h",
+          "15h",
+          "16h",
+          "17h",
+          "18h",
+          "19h",
+          "20h",
+          "21h",
+          "22h",
+          "23h",
+          "0h"
+        ],
+        "horaVentas": [
+          0.262,
+          0.25,
+          0.366,
+          2.864,
+          5.809,
+          3.564,
+          1.679,
+          1.219,
+          0.869,
+          1.006,
+          1.421,
+          3.717,
+          11.948,
+          13.652,
+          4.56,
+          0.182
+        ],
+        "biggie": {
+          "Gollum": 15,
+          "Sweet Alabama": 12,
+          "Cheese Burger": 5,
+          "L.A Americana": 23,
+          "Crispy Bliss": 16
+        },
+        "sanguches": {
+          "Joven": 49,
+          "Crudeli": 13,
+          "Crocante": 1
+        },
+        "tostados": {
+          "Lomito Y Huevo": 74,
+          "Lomito Bacon Tomate Y Huevo": 59,
+          "Lomito": 25,
+          "Lomito Lechuga Y Tomate": 20,
+          "Bacon Y Tomate": 14
+        },
+        "formasPago": {
+          "PEYA TARJETA": 18847609,
+          "MERCADOPAGO QR": 18248285,
+          "EFECTIVO": 6057772,
+          "PEYA EFECTIVO": 2820256,
+          "CREDITO": 2503300,
+          "DEBITO": 2128020,
+          "MASDELIVERY EFT": 802120,
+          "Tarjeta de Credito Supervielle": 727000,
+          "Tarjeta de Credito Frances (Open Pay)": 627700,
+          "MASDELIVERY": 434600,
+          "MERCADOPAGO MANUAL": 100850,
+          "CUENTA CORRIENTE": 71900
+        }
+      },
+      "puntilla": {
+        "burgers": {
+          "Crispy Bliss": 1400,
+          "Gollum Signature": 1123,
+          "L.A Americana": 826,
+          "John Bacon": 766,
+          "Cheese Burger": 516,
+          "Sweet Alabama": 230,
+          "Biggie": 81,
+          "Denver": 56
+        },
+        "jr": 2028,
+        "doble": 2720,
+        "xl": 165,
+        "total": 4998,
+        "acompanante": {
+          "Con Papas": 4791,
+          "Sin Papas": 278,
+          "Aros de Cebolla": 59
+        },
+        "pan": {
+          "Pan Regular": 4901,
+          "Pan Sin Gluten": 215
+        },
+        "salsa": {
+          "Salsa CDL": 802,
+          "Cebolla Caramelizada": 246
+        },
+        "ventaTotal": 97378281,
+        "totalDocs": 2746,
+        "ticketPromedio": 35461,
+        "ventaDias": [
+          15119677,
+          7135917,
+          9540916,
+          10078994,
+          17567209,
+          18877269,
+          19058299
+        ],
+        "horaLabels": [
+          "9h",
+          "10h",
+          "11h",
+          "12h",
+          "13h",
+          "14h",
+          "15h",
+          "16h",
+          "17h",
+          "18h",
+          "19h",
+          "20h",
+          "21h",
+          "22h",
+          "23h",
+          "0h"
+        ],
+        "horaVentas": [
+          0.007,
+          0.028,
+          0.182,
+          2.333,
+          8.021,
+          6.604,
+          2.516,
+          1.843,
+          1.117,
+          0.442,
+          1.509,
+          9.607,
+          27.024,
+          23.256,
+          10.276,
+          2.613
+        ],
+        "biggie": {
+          "Gollum": 11,
+          "Sweet Alabama": 9,
+          "Cheese Burger": 5,
+          "L.A Americana": 38,
+          "Crispy Bliss": 15
+        },
+        "sanguches": null,
+        "tostados": {
+          "Lomito Bacon Tomate Y Huevo": 16,
+          "Lomito Y Huevo": 14,
+          "Lomito": 8,
+          "Bacon Y Tomate": 6,
+          "Lomito Lechuga Y Tomate": 1
+        },
+        "formasPago": {
+          "MERCADOPAGO QR": 31280785,
+          "PEYA TARJETA": 27387926,
+          "EFECTIVO": 16064507,
+          "CREDITO": 4866220,
+          "DEBITO": 4733450,
+          "PEYA EFECTIVO": 4402058,
+          "MASDELIVERY EFT": 3444220,
+          "MASDELIVERY": 2820000,
+          "Tarjeta de Credito Supervielle": 1535800,
+          "MERCADOPAGO MANUAL": 492060,
+          "Tarjeta de Credito Frances (Open Pay)": 343995,
+          "Transferencia": 7260
+        }
+      }
+    },
+    "diciembre2026": {
+      "label": "Diciembre 2026",
+      "dias": 31,
+      "diasCount": [
+        4,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4
+      ],
+      "ciudad": {
+        "burgers": {
+          "Crispy Bliss": 281,
+          "Gollum Signature": 246,
+          "L.A Americana": 172,
+          "John Bacon": 149,
+          "Cheese Burger": 114,
+          "Sweet Alabama": 69,
+          "Biggie": 45,
+          "Denver": 4
+        },
+        "jr": 528,
+        "doble": 676,
+        "xl": 19,
+        "total": 1080,
+        "acompanante": {
+          "Con Papas": 1163,
+          "Sin Papas": 114,
+          "Aros de Cebolla": 14
+        },
+        "pan": {
+          "Pan Regular": 1218,
+          "Pan Sin Gluten": 65
+        },
+        "salsa": {
+          "Salsa CDL": 134,
+          "Cebolla Caramelizada": 97
+        },
+        "ventaTotal": 27775222,
+        "totalDocs": 978,
+        "ticketPromedio": 28400,
+        "ventaDias": [
+          4256650,
+          3302314,
+          3109902,
+          3492678,
+          4720505,
+          4293453,
+          4599719
+        ],
+        "horaLabels": [
+          "9h",
+          "10h",
+          "11h",
+          "12h",
+          "13h",
+          "14h",
+          "15h",
+          "16h",
+          "17h",
+          "18h",
+          "19h",
+          "20h",
+          "21h",
+          "22h",
+          "23h",
+          "0h"
+        ],
+        "horaVentas": [
+          0.027,
+          0.065,
+          0.38,
+          1.15,
+          2.627,
+          1.682,
+          1.448,
+          0.763,
+          0.618,
+          0.374,
+          0.45,
+          2.093,
+          6.493,
+          6.566,
+          2.866,
+          0.173
+        ],
+        "biggie": {
+          "Gollum": 7,
+          "Sweet Alabama": 4,
+          "Cheese Burger": 5,
+          "L.A Americana": 13,
+          "Crispy Bliss": 10
+        },
+        "sanguches": {
+          "Joven": 25,
+          "Crudeli": 11
+        },
+        "tostados": {
+          "Lomito Y Huevo": 22,
+          "Lomito Bacon Tomate Y Huevo": 11,
+          "Lomito Lechuga Y Tomate": 6,
+          "Lomito": 5,
+          "Bacon Y Tomate": 3
+        },
+        "formasPago": {
+          "PEYA TARJETA": 13935649,
+          "MERCADOPAGO QR": 5987580,
+          "EFECTIVO": 3097550,
+          "CREDITO": 1476845,
+          "PEYA EFECTIVO": 1359192,
+          "DEBITO": 916895,
+          "MASDELIVERY": 425600,
+          "Tarjeta de Credito Supervielle": 268100,
+          "MASDELIVERY EFT": 239350,
+          "Tarjeta de Credito Frances (Open Pay)": 42600,
+          "CUENTA CORRIENTE": 18960,
+          "MERCADOPAGO MANUAL": 6900
+        }
+      },
+      "puntilla": {
+        "burgers": {
+          "Crispy Bliss": 667,
+          "Gollum Signature": 581,
+          "L.A Americana": 391,
+          "John Bacon": 390,
+          "Cheese Burger": 328,
+          "Sweet Alabama": 131,
+          "Biggie": 49,
+          "Denver": 29
+        },
+        "jr": 1151,
+        "doble": 1683,
+        "xl": 95,
+        "total": 2566,
+        "acompanante": {
+          "Con Papas": 2862,
+          "Sin Papas": 176,
+          "Aros de Cebolla": 24
+        },
+        "pan": {
+          "Pan Regular": 2910,
+          "Pan Sin Gluten": 136
+        },
+        "salsa": {
+          "Salsa CDL": 385,
+          "Cebolla Caramelizada": 157
+        },
+        "ventaTotal": 58565543,
+        "totalDocs": 1677,
+        "ticketPromedio": 34922,
+        "ventaDias": [
+          8215411,
+          7271333,
+          6117520,
+          6869573,
+          10704803,
+          9314914,
+          10071989
+        ],
+        "horaLabels": [
+          "11h",
+          "12h",
+          "13h",
+          "14h",
+          "15h",
+          "16h",
+          "17h",
+          "18h",
+          "19h",
+          "20h",
+          "21h",
+          "22h",
+          "23h",
+          "0h",
+          "1h"
+        ],
+        "horaVentas": [
+          0.347,
+          1.489,
+          4.497,
+          3.661,
+          1.838,
+          1.185,
+          0.547,
+          0.454,
+          1.127,
+          3.927,
+          15.008,
+          15.204,
+          7.095,
+          1.565,
+          0.621
+        ],
+        "biggie": {
+          "Gollum": 9,
+          "Sweet Alabama": 6,
+          "Cheese Burger": 3,
+          "L.A Americana": 17,
+          "Crispy Bliss": 11
+        },
+        "sanguches": null,
+        "tostados": {
+          "Lomito Y Huevo": 9,
+          "Lomito": 8,
+          "Bacon Y Tomate": 3,
+          "Lomito Lechuga Y Tomate": 1
+        },
+        "formasPago": {
+          "PEYA TARJETA": 21858483,
+          "MERCADOPAGO QR": 16816815,
+          "EFECTIVO": 8898145,
+          "PEYA EFECTIVO": 2800352,
+          "DEBITO": 2562600,
+          "CREDITO": 1676000,
+          "MASDELIVERY EFT": 1403070,
+          "MASDELIVERY": 1311700,
+          "Tarjeta de Credito Supervielle": 687800,
+          "Tarjeta de Credito Frances (Open Pay)": 474300,
+          "MERCADOPAGO MANUAL": 75700
         }
       }
     }
