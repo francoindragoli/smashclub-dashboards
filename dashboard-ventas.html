@@ -78,6 +78,20 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .delta-row:last-child{border-bottom:none}
 .delta-name{color:#444;flex:1}
 .delta-val.pos{color:#2e8b57;font-weight:800}.delta-val.neg{color:#c0392b;font-weight:800}
+
+/* ── EVOLUCIÓN VIEW BAR ── */
+.ev-view-bar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.ev-vbtn{background:var(--card);border:2px solid var(--border);border-radius:20px;padding:7px 18px;font-size:12px;font-weight:700;color:#999;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:.2s;white-space:nowrap}
+.ev-vbtn.active{background:var(--purple);border-color:var(--purple);color:#fff}
+/* ── EVOLUCIÓN KPIs ── */
+.ev-kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+@media(min-width:560px){.ev-kpis{grid-template-columns:repeat(5,1fr)}}
+.ev-kpi{background:var(--card);border-radius:12px;padding:12px 10px;text-align:center;border-top:3px solid var(--purple);box-shadow:0 1px 5px rgba(0,0,0,.07)}
+.ev-kpi.g{border-top-color:var(--green)}.ev-kpi.y{border-top-color:var(--yellow)}.ev-kpi.b{border-top-color:var(--blue)}
+.ev-kv{font-family:'Passion One',sans-serif;font-size:22px;color:var(--purple);line-height:1}
+.ev-kpi.g .ev-kv{color:#2e8b57}.ev-kpi.y .ev-kv{color:#9a7800}.ev-kpi.b .ev-kv{color:#2a6fbb}
+.ev-kl{font-size:10px;color:#999;margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
+.ev-sub{font-size:10px;color:#aaa;margin-top:2px}
 </style>
 </head>
 <body>
@@ -252,22 +266,56 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 
 <!-- ── EVOLUCIÓN ── -->
 <div class="tab-pane" id="tab-evol">
+  <!-- KPIs anuales -->
+  <div class="ev-kpis" id="ev-kpis"></div>
+
+  <!-- Selector de vista -->
+  <div class="ev-view-bar">
+    <button class="ev-vbtn active" onclick="setEvolView('cons',this)">Consolidado</button>
+    <button class="ev-vbtn" onclick="setEvolView('ciudad',this)">Ciudad</button>
+    <button class="ev-vbtn" onclick="setEvolView('puntilla',this)">La Puntilla</button>
+    <button class="ev-vbtn" onclick="setEvolView('ambos',this)">Ambos locales</button>
+  </div>
+
+  <!-- Facturación mensual -->
   <div class="section">
-    <div class="stitle">Facturación mensual — por local</div>
+    <div class="stitle">Facturación mensual</div>
     <div class="ch-wrap h280"><canvas id="e-ventas"></canvas></div>
   </div>
+
+  <!-- Venta diaria + Docs -->
   <div class="g2">
     <div class="section">
-      <div class="stitle">Burgers vendidas / mes</div>
-      <div class="ch-wrap h220"><canvas id="e-burgers"></canvas></div>
+      <div class="stitle">Promedio de venta diaria</div>
+      <div class="ch-wrap h220"><canvas id="e-venta-dia"></canvas></div>
     </div>
     <div class="section">
-      <div class="stitle">Ticket promedio / mes</div>
-      <div class="ch-wrap h220"><canvas id="e-ticket"></canvas></div>
+      <div class="stitle">Transacciones por mes</div>
+      <div class="ch-wrap h220"><canvas id="e-docs"></canvas></div>
     </div>
   </div>
+
+  <!-- Ticket + Burgers totales -->
+  <div class="g2">
+    <div class="section">
+      <div class="stitle">Ticket promedio</div>
+      <div class="ch-wrap h220"><canvas id="e-ticket"></canvas></div>
+    </div>
+    <div class="section">
+      <div class="stitle">Burgers vendidas por mes</div>
+      <div class="ch-wrap h220"><canvas id="e-burgers"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Burgers por día -->
   <div class="section">
-    <div class="stitle">Evolución por burger — top 6 consolidado</div>
+    <div class="stitle">Burgers promedio por día</div>
+    <div class="ch-wrap h220"><canvas id="e-burg-dia"></canvas></div>
+  </div>
+
+  <!-- Top 6 burgers tendencia -->
+  <div class="section">
+    <div class="stitle">Evolución top 6 burgers — consolidado</div>
     <div class="ch-wrap h300"><canvas id="e-btrend"></canvas></div>
   </div>
 </div>
@@ -723,6 +771,7 @@ let currentMes = _mesKeys[_mesKeys.length - 1];
 let currentTab = 'ciudad';
 let currentSnap = null;   // null = última snapshot (datos principales)
 let charts = {};
+let evolView = 'cons';
 
 // ── Calendar / Period helpers ─────────────────────────────────────────────────
 const MESES_NUM = {enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,septiembre:9,octubre:10,noviembre:11,diciembre:12};
@@ -1359,48 +1408,159 @@ function buildConsolidado(){
 // ═══════════════════════════════════════════════════════
 // EVOLUCIÓN MES A MES
 // ═══════════════════════════════════════════════════════
+
+function setEvolView(view, btn){
+  evolView = view;
+  document.querySelectorAll('.ev-vbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  // Destruir solo los charts de evolución para redibujar
+  ['e-ventas','e-venta-dia','e-docs','e-ticket','e-burgers','e-burg-dia','e-btrend']
+    .forEach(id=>destroyChart(id));
+  buildEvolucion();
+}
+
 function buildEvolucion(){
-  const keys=Object.keys(MESES);
-  const labels=keys.map(k=>MESES[k].label);
+  const keys = Object.keys(MESES);
 
-  // Facturación mensual por local
-  makeChart('e-ventas',{type:'bar',data:{labels,datasets:[
-    {label:'Ciudad',data:keys.map(k=>MESES[k].ciudad.ventaTotal),backgroundColor:C.purple,borderRadius:5},
-    {label:'La Puntilla',data:keys.map(k=>MESES[k].puntilla.ventaTotal),backgroundColor:C.green,borderRadius:5}
-  ]},options:{responsive:true,maintainAspectRatio:false,
-    plugins:{legend:{position:'bottom',labels:{font:{size:10},padding:8,boxWidth:10}},
-      tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: $${(ctx.parsed.y/1e6).toFixed(1)}M`}}},
-    scales:{x:{ticks:{color:'#666',font:{size:10}}},
-            y:{ticks:{callback:v=>'$'+(v/1e6).toFixed(0)+'M',color:'#888',font:{size:9}},grid:{color:'rgba(0,0,0,.05)'}}}}
+  // Labels abreviados (Ene, Feb, … + año si hay varios)
+  const shortMon = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const MESES_SHORT = {enero:0,febrero:1,marzo:2,abril:3,mayo:4,junio:5,
+    julio:6,agosto:7,septiembre:8,octubre:9,noviembre:10,diciembre:11};
+  const labels = keys.map(k=>{
+    const ym=getMesYear(k);
+    return ym ? shortMon[ym.mes-1] : MESES[k].label;
   });
 
-  // Burgers vendidas por mes
-  makeChart('e-burgers',{type:'bar',data:{labels,datasets:[
-    {label:'Ciudad',data:keys.map(k=>MESES[k].ciudad.total),backgroundColor:C.purple,borderRadius:5},
-    {label:'La Puntilla',data:keys.map(k=>MESES[k].puntilla.total),backgroundColor:C.green,borderRadius:5}
-  ]},options:{responsive:true,maintainAspectRatio:false,
-    plugins:{legend:{position:'bottom',labels:{font:{size:10},padding:8,boxWidth:10}},
-      tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.parsed.y} uds`}}},
-    scales:{x:{ticks:{color:'#666',font:{size:10}}},
-            y:{ticks:{color:'#888',font:{size:9}},grid:{color:'rgba(0,0,0,.05)'}}}}
+  // ── Helpers de datos por vista ──────────────────────────────────────────────
+  // get(k, 'ventaTotal') → valor según evolView
+  function get(k, field){
+    const m = MESES[k];
+    if(evolView==='ciudad')   return (m.ciudad||{})[field]||0;
+    if(evolView==='puntilla') return (m.puntilla||{})[field]||0;
+    return ((m.ciudad||{})[field]||0) + ((m.puntilla||{})[field]||0);
+  }
+  function getDias(k){ return MESES[k].dias||30; }
+  function getTicket(k){
+    const m=MESES[k];
+    if(evolView==='ciudad'){
+      const d=m.ciudad; return d.totalDocs>0?Math.round(d.ventaTotal/d.totalDocs):0;
+    }
+    if(evolView==='puntilla'){
+      const d=m.puntilla; return d.totalDocs>0?Math.round(d.ventaTotal/d.totalDocs):0;
+    }
+    const docs=(m.ciudad.totalDocs||0)+(m.puntilla.totalDocs||0);
+    const venta=(m.ciudad.ventaTotal||0)+(m.puntilla.ventaTotal||0);
+    return docs>0?Math.round(venta/docs):0;
+  }
+
+  const isAmbos = evolView==='ambos';
+  const colorMain = evolView==='puntilla' ? C.green : C.purple;
+  const labelMain = evolView==='ciudad'?'Ciudad':evolView==='puntilla'?'La Puntilla':'Consolidado';
+
+  // ── KPIs anuales (siempre totales acumulados) ──────────────────────────────
+  const kpiEl = document.getElementById('ev-kpis');
+  if(kpiEl){
+    const totV  = keys.reduce((s,k)=>(s+(MESES[k].ciudad.ventaTotal||0)+(MESES[k].puntilla.ventaTotal||0)),0);
+    const totB  = keys.reduce((s,k)=>(s+(MESES[k].ciudad.total||0)+(MESES[k].puntilla.total||0)),0);
+    const totD  = keys.reduce((s,k)=>(s+(MESES[k].ciudad.totalDocs||0)+(MESES[k].puntilla.totalDocs||0)),0);
+    const totDias = keys.reduce((s,k)=>(s+(MESES[k].dias||0)),0);
+    const ticketAn = totD>0?Math.round(totV/totD):0;
+    kpiEl.innerHTML=`
+      <div class="ev-kpi"><div class="ev-kv">${(totV/1e6).toFixed(1)}M</div><div class="ev-kl">Facturación total</div><div class="ev-sub">ambos locales</div></div>
+      <div class="ev-kpi g"><div class="ev-kv">${totB.toLocaleString('es-AR')}</div><div class="ev-kl">Burgers totales</div><div class="ev-sub">ambos locales</div></div>
+      <div class="ev-kpi y"><div class="ev-kv">$${(ticketAn/1000).toFixed(0)}K</div><div class="ev-kl">Ticket promedio</div><div class="ev-sub">consolidado</div></div>
+      <div class="ev-kpi b"><div class="ev-kv">${totD.toLocaleString('es-AR')}</div><div class="ev-kl">Transacciones</div><div class="ev-sub">ambos locales</div></div>
+      <div class="ev-kpi"><div class="ev-kv">${totDias}</div><div class="ev-kl">Días analizados</div><div class="ev-sub">acumulados</div></div>`;
+  }
+
+  // ── Opciones de escala reutilizables ────────────────────────────────────────
+  const xTicks = {ticks:{color:'#666',font:{size:10}},grid:{display:false}};
+  const yGrid  = {grid:{color:'rgba(0,0,0,.05)'}};
+  const legend2 = {position:'bottom',labels:{font:{size:10},padding:8,boxWidth:10}};
+
+  // ── 1. Facturación mensual ──────────────────────────────────────────────────
+  const ventaDs = isAmbos
+    ? [{label:'Ciudad',    data:keys.map(k=>MESES[k].ciudad.ventaTotal),   backgroundColor:C.purple,borderRadius:4},
+       {label:'La Puntilla',data:keys.map(k=>MESES[k].puntilla.ventaTotal),backgroundColor:C.green, borderRadius:4}]
+    : [{label:labelMain,   data:keys.map(k=>get(k,'ventaTotal')), backgroundColor:colorMain,borderRadius:4}];
+  makeChart('e-ventas',{type:'bar',data:{labels,datasets:ventaDs},options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{...(isAmbos?legend2:{display:false})},
+      tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: $${(ctx.parsed.y/1e6).toFixed(2)}M`}}},
+    scales:{x:xTicks,y:{...yGrid,ticks:{callback:v=>'$'+(v/1e6).toFixed(0)+'M',color:'#888',font:{size:9}}}}}
   });
 
-  // Ticket promedio por mes
-  const ticketData=loc=>keys.map(k=>{const d=MESES[k][loc];return d.totalDocs>0?Math.round(d.ventaTotal/d.totalDocs):Math.round(d.ventaTotal/d.total);});
-  makeChart('e-ticket',{type:'line',data:{labels,datasets:[
-    {label:'Ciudad',data:ticketData('ciudad'),borderColor:C.purple,backgroundColor:C.purple+'33',fill:true,tension:0.3,pointRadius:5,pointBackgroundColor:C.purple},
-    {label:'La Puntilla',data:ticketData('puntilla'),borderColor:C.green,backgroundColor:C.green+'33',fill:true,tension:0.3,pointRadius:5,pointBackgroundColor:C.green}
-  ]},options:{responsive:true,maintainAspectRatio:false,
-    plugins:{legend:{position:'bottom',labels:{font:{size:10},padding:8,boxWidth:10}},
+  // ── 2. Promedio diario de venta ─────────────────────────────────────────────
+  const ventaDiaDs = isAmbos
+    ? [{label:'Ciudad',    data:keys.map(k=>Math.round(MESES[k].ciudad.ventaTotal/getDias(k))),   borderColor:C.purple,backgroundColor:C.purple+'22',fill:true,tension:0.3,pointRadius:4,pointBackgroundColor:C.purple},
+       {label:'La Puntilla',data:keys.map(k=>Math.round(MESES[k].puntilla.ventaTotal/getDias(k))),borderColor:C.green, backgroundColor:C.green+'22', fill:true,tension:0.3,pointRadius:4,pointBackgroundColor:C.green}]
+    : [{label:labelMain,   data:keys.map(k=>Math.round(get(k,'ventaTotal')/getDias(k))),
+        borderColor:colorMain,backgroundColor:colorMain+'22',fill:true,tension:0.3,pointRadius:4,pointBackgroundColor:colorMain}];
+  makeChart('e-venta-dia',{type:'line',data:{labels,datasets:ventaDiaDs},options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{...(isAmbos?legend2:{display:false})},
+      tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: $${(ctx.parsed.y/1000).toFixed(0)}K/día`}}},
+    scales:{x:xTicks,y:{...yGrid,ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'K',color:'#888',font:{size:9}}}}}
+  });
+
+  // ── 3. Transacciones por mes ────────────────────────────────────────────────
+  const docsDs = isAmbos
+    ? [{label:'Ciudad',    data:keys.map(k=>MESES[k].ciudad.totalDocs),   backgroundColor:C.purple,borderRadius:4},
+       {label:'La Puntilla',data:keys.map(k=>MESES[k].puntilla.totalDocs),backgroundColor:C.green, borderRadius:4}]
+    : [{label:labelMain,   data:keys.map(k=>get(k,'totalDocs')), backgroundColor:colorMain,borderRadius:4}];
+  makeChart('e-docs',{type:'bar',data:{labels,datasets:docsDs},options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{...(isAmbos?legend2:{display:false})},
+      tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString('es-AR')} tickets`}}},
+    scales:{x:xTicks,y:{...yGrid,ticks:{color:'#888',font:{size:9}}}}}
+  });
+
+  // ── 4. Ticket promedio ──────────────────────────────────────────────────────
+  const ticketDs = isAmbos
+    ? [{label:'Ciudad',    data:keys.map(k=>{const d=MESES[k].ciudad;return d.totalDocs>0?Math.round(d.ventaTotal/d.totalDocs):0;}),
+        borderColor:C.purple,backgroundColor:'transparent',fill:false,tension:0.3,pointRadius:4,pointBackgroundColor:C.purple,borderWidth:2},
+       {label:'La Puntilla',data:keys.map(k=>{const d=MESES[k].puntilla;return d.totalDocs>0?Math.round(d.ventaTotal/d.totalDocs):0;}),
+        borderColor:C.green,backgroundColor:'transparent',fill:false,tension:0.3,pointRadius:4,pointBackgroundColor:C.green,borderWidth:2}]
+    : [{label:labelMain, data:keys.map(k=>getTicket(k)),
+        borderColor:colorMain,backgroundColor:colorMain+'22',fill:true,tension:0.3,pointRadius:4,pointBackgroundColor:colorMain,borderWidth:2}];
+  makeChart('e-ticket',{type:'line',data:{labels,datasets:ticketDs},options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{...(isAmbos?legend2:{display:false})},
       tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: $${ctx.parsed.y.toLocaleString('es-AR')}`}}},
-    scales:{x:{ticks:{color:'#666',font:{size:10}}},
-            y:{ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'K',color:'#888',font:{size:9}},grid:{color:'rgba(0,0,0,.05)'}}}}
+    scales:{x:xTicks,y:{...yGrid,ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'K',color:'#888',font:{size:9}}}}}
   });
 
-  // Top 6 burgers — evolución consolidada
+  // ── 5. Burgers vendidas por mes ─────────────────────────────────────────────
+  const burgDs = isAmbos
+    ? [{label:'Ciudad',    data:keys.map(k=>MESES[k].ciudad.total),   backgroundColor:C.purple,borderRadius:4},
+       {label:'La Puntilla',data:keys.map(k=>MESES[k].puntilla.total),backgroundColor:C.green, borderRadius:4}]
+    : [{label:labelMain,   data:keys.map(k=>get(k,'total')), backgroundColor:colorMain,borderRadius:4}];
+  makeChart('e-burgers',{type:'bar',data:{labels,datasets:burgDs},options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{...(isAmbos?legend2:{display:false})},
+      tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString('es-AR')} uds`}}},
+    scales:{x:xTicks,y:{...yGrid,ticks:{color:'#888',font:{size:9}}}}}
+  });
+
+  // ── 6. Burgers promedio por día ─────────────────────────────────────────────
+  const burgDiaDs = isAmbos
+    ? [{label:'Ciudad',    data:keys.map(k=>+(MESES[k].ciudad.total/getDias(k)).toFixed(1)),
+        borderColor:C.purple,backgroundColor:C.purple+'22',fill:true,tension:0.3,pointRadius:4,pointBackgroundColor:C.purple},
+       {label:'La Puntilla',data:keys.map(k=>+(MESES[k].puntilla.total/getDias(k)).toFixed(1)),
+        borderColor:C.green,backgroundColor:C.green+'22',fill:true,tension:0.3,pointRadius:4,pointBackgroundColor:C.green}]
+    : [{label:labelMain, data:keys.map(k=>+(get(k,'total')/getDias(k)).toFixed(1)),
+        borderColor:colorMain,backgroundColor:colorMain+'22',fill:true,tension:0.3,pointRadius:4,pointBackgroundColor:colorMain}];
+  makeChart('e-burg-dia',{type:'line',data:{labels,datasets:burgDiaDs},options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{...(isAmbos?legend2:{display:false})},
+      tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.parsed.y} burgers/día`}}},
+    scales:{x:xTicks,y:{...yGrid,ticks:{color:'#888',font:{size:9}}}}}
+  });
+
+  // ── 7. Top 6 burgers — evolución consolidada ────────────────────────────────
   const totales={};
   keys.forEach(k=>{
-    [...Object.entries(MESES[k].ciudad.burgers),...Object.entries(MESES[k].puntilla.burgers)]
+    [...Object.entries(MESES[k].ciudad.burgers||{}),...Object.entries(MESES[k].puntilla.burgers||{})]
       .forEach(([n,v])=>{totales[n]=(totales[n]||0)+v;});
   });
   const top6=Object.entries(totales).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0]);
@@ -1409,12 +1569,11 @@ function buildEvolucion(){
     label:burger,
     data:keys.map(k=>(MESES[k].ciudad.burgers[burger]||0)+(MESES[k].puntilla.burgers[burger]||0)),
     borderColor:lc[i],backgroundColor:'transparent',fill:false,tension:0.3,
-    pointRadius:5,pointBackgroundColor:lc[i],borderWidth:2
+    pointRadius:4,pointBackgroundColor:lc[i],borderWidth:2
   }))},options:{responsive:true,maintainAspectRatio:false,
     plugins:{legend:{position:'bottom',labels:{font:{size:10},padding:10,boxWidth:10,usePointStyle:true}},
       tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.parsed.y} uds`}}},
-    scales:{x:{ticks:{color:'#666',font:{size:10}}},
-            y:{ticks:{color:'#888',font:{size:9}},grid:{color:'rgba(0,0,0,.05)'}}}}
+    scales:{x:xTicks,y:{...yGrid,ticks:{color:'#888',font:{size:9}}}}}
   });
 }
 
