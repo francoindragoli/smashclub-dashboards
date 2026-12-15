@@ -79,6 +79,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .delta-name{color:#444;flex:1}
 .delta-val.pos{color:#2e8b57;font-weight:800}.delta-val.neg{color:#c0392b;font-weight:800}
 
+/* ── TAB ANUAL ── */
+.tab-divider{width:1px;background:rgba(255,255,255,.25);margin:4px 0;flex-shrink:0}
+.tab-btn.tab-anual{background:rgba(246,208,30,.18);border-color:rgba(246,208,30,.5);color:var(--yellow);flex:0 0 auto}
+.tab-btn.tab-anual.active{background:var(--yellow);border-color:var(--yellow);color:var(--purple)}
+.mes-bar.dimmed{opacity:.35;pointer-events:none}
+
 /* ── EVOLUCIÓN VIEW BAR ── */
 .ev-view-bar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
 .ev-vbtn{background:var(--card);border:2px solid var(--border);border-radius:20px;padding:7px 18px;font-size:12px;font-weight:700;color:#999;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:.2s;white-space:nowrap}
@@ -111,7 +117,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   <button class="tab-btn active" onclick="switchTab('ciudad',this)">Ciudad</button>
   <button class="tab-btn" onclick="switchTab('puntilla',this)">La Puntilla</button>
   <button class="tab-btn" onclick="switchTab('cons',this)">Consolidado</button>
-  <button class="tab-btn" onclick="switchTab('evol',this)">Evolución</button>
+  <div class="tab-divider"></div>
+  <button class="tab-btn tab-anual" onclick="switchTab('evol',this)">📈 Anual</button>
 </div>
 
 <!-- ── CIUDAD ── -->
@@ -307,10 +314,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     </div>
   </div>
 
-  <!-- Burgers por día -->
-  <div class="section">
-    <div class="stitle">Burgers promedio por día</div>
-    <div class="ch-wrap h220"><canvas id="e-burg-dia"></canvas></div>
+  <!-- Burgers por día + Variación -->
+  <div class="g2">
+    <div class="section">
+      <div class="stitle">Burgers promedio por día</div>
+      <div class="ch-wrap h220"><canvas id="e-burg-dia"></canvas></div>
+    </div>
+    <div class="section">
+      <div class="stitle">Variación burgers vs mes anterior</div>
+      <div class="ch-wrap h220"><canvas id="e-burg-var"></canvas></div>
+    </div>
   </div>
 
   <!-- Top 6 burgers tendencia -->
@@ -1414,7 +1427,7 @@ function setEvolView(view, btn){
   document.querySelectorAll('.ev-vbtn').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
   // Destruir solo los charts de evolución para redibujar
-  ['e-ventas','e-venta-dia','e-docs','e-ticket','e-burgers','e-burg-dia','e-btrend']
+  ['e-ventas','e-venta-dia','e-docs','e-ticket','e-burgers','e-burg-dia','e-burg-var','e-btrend']
     .forEach(id=>destroyChart(id));
   buildEvolucion();
 }
@@ -1557,7 +1570,38 @@ function buildEvolucion(){
     scales:{x:xTicks,y:{...yGrid,ticks:{color:'#888',font:{size:9}}}}}
   });
 
-  // ── 7. Top 6 burgers — evolución consolidada ────────────────────────────────
+  // ── 7. Variación de burgers vs mes anterior ─────────────────────────────────
+  // Siempre consolidado (Ciudad + Puntilla) normalizado por días
+  const burgPorDiaAll = keys.map(k=>{
+    const dias=getDias(k)||30;
+    return +((MESES[k].ciudad.total||0)+(MESES[k].puntilla.total||0)).toFixed(0)/dias;
+  });
+  const varLabels = keys.slice(1).map(k=>labels[keys.indexOf(k)]);
+  const varData   = keys.slice(1).map((_,i)=>+(burgPorDiaAll[i+1]-burgPorDiaAll[i]).toFixed(1));
+  const varColors = varData.map(d=>d>=0?C.green+'cc':'#e05a5a99');
+  const varBorder = varData.map(d=>d>=0?C.green:'#c0392b');
+  makeChart('e-burg-var',{type:'bar',data:{labels:varLabels,datasets:[{
+    label:'Δ burgers/día vs mes anterior',
+    data:varData,
+    backgroundColor:varColors,
+    borderColor:varBorder,
+    borderWidth:1.5,
+    borderRadius:4
+  }]},options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:ctx=>{const v=ctx.parsed.y;return ` ${v>=0?'+':''}${v} burgers/día vs mes ant.`;}}},
+      annotation:{}},
+    scales:{
+      x:xTicks,
+      y:{...yGrid,
+         ticks:{callback:v=>(v>=0?'+':'')+v,color:'#888',font:{size:9}},
+         grid:{color:v=>v.tick.value===0?'rgba(0,0,0,.2)':'rgba(0,0,0,.04)'}
+      }
+    }
+  }});
+
+  // ── 8. Top 6 burgers — evolución consolidada ────────────────────────────────
   const totales={};
   keys.forEach(k=>{
     [...Object.entries(MESES[k].ciudad.burgers||{}),...Object.entries(MESES[k].puntilla.burgers||{})]
@@ -1593,6 +1637,11 @@ function switchTab(tab, btn){
   document.getElementById('tab-'+tab).classList.add('active');
   btn.classList.add('active');
   currentTab = tab;
+  // Dimar el selector de mes cuando se ve el tab Anual (no es relevante)
+  const mesBar = document.getElementById('mesBar');
+  if(mesBar) mesBar.classList.toggle('dimmed', tab==='evol');
+  const kpisEl = document.getElementById('kpis');
+  if(kpisEl) kpisEl.style.display = tab==='evol' ? 'none' : '';
   updateKPIs();
   buildTab(tab);
 }
