@@ -362,7 +362,7 @@ const MESES = {
           ,biggie:{'Gollum':10, 'Sweet Alabama':9, 'Cheese Burger':4, 'L.A Americana':20, 'Crispy Bliss':7}
           ,sanguches:{'Joven':84, 'Crudeli':30, 'Joven Medio':21, 'Crocante':17}
           ,tostados:{'Lomito Y Huevo':158, 'Lomito':46, 'Bacon Y Tomate':30}
-          ,formasPago:null
+          ,formasPago:{'PEYA TARJETA':21394119, 'MERCADOPAGO QR':20622375, 'EFECTIVO':9939555, 'PEYA EFECTIVO':3627971, 'CREDITO':3370430, 'DEBITO':1855350, 'Tarjeta de Credito Frances (Open Pay)':286300, 'Tarjeta de Credito Supervielle':159580, 'CUENTA CORRIENTE':89800, 'MASDELIVERY':47550, 'MERCADOPAGO MANUAL':40440, 'MASDELIVERY EFT':32850}
         },
         puntilla: {
           burgers: {'Gollum Signature':1751, 'Crispy Bliss':1603, 'John Bacon':987, 'L.A Americana':780, 'Cheese Burger':678, 'Burnin Joe':317, 'Sweet Alabama':283, 'Biggie':99, 'Denver':35},
@@ -378,7 +378,7 @@ const MESES = {
           horaVentas:[0.008, 0.068, 1.469, 7.401, 8.033, 4.053, 1.03, 0.392, 0.69, 1.842, 12.084, 30.234, 23.782, 11.261, 2.215]
           ,biggie:{'Gollum':5, 'Sweet Alabama':6, 'Cheese Burger':4, 'L.A Americana':10, 'Crispy Bliss':14, 'Burnin Joe':1}
           ,tostados:{'Lomito':5, 'Lomito Y Huevo':2, 'Bacon Y Tomate':1}
-          ,formasPago:null
+          ,formasPago:{'MERCADOPAGO QR':37700890, 'PEYA TARJETA':26972996, 'EFECTIVO':23592970, 'DEBITO':9021620, 'PEYA EFECTIVO':4283639, 'CREDITO':1912400, 'Tarjeta de Credito Frances (Open Pay)':823780, 'MERCADOPAGO MANUAL':220100, 'CUENTA CORRIENTE':24080, 'MASDELIVERY':11650, 'Transferencia':1800}
         }
       },
       abril2026: {
@@ -393,12 +393,12 @@ const MESES = {
           totalDocs:2517,
           ticketPromedio:24096,
           ventaDias:[4811800, 6063365, 8311510, 11579920, 13015110, 9970690, 6898465],
-          horaLabels:[],
-          horaVentas:[]
+          horaLabels:['9h', '10h', '11h', '12h', '13h', '14h', '15h', '16h', '17h', '18h', '19h', '20h', '21h', '22h', '23h', '0h', '1h'],
+          horaVentas:[0.153, 0.265, 0.601, 2.19, 6.019, 4.548, 1.922, 1.236, 0.977, 1.086, 1.772, 6.119, 14.951, 13.236, 4.959, 0.614, 0.002]
           ,biggie:{'Gollum':20, 'Sweet Alabama':16, 'Cheese Burger':8, 'L.A Americana':36, 'Crispy Bliss':9, 'Burnin Joe':1}
           ,sanguches:{'Joven':67, 'Joven Medio':36, 'Crudeli':24, 'Crocante':13}
           ,tostados:{'Lomito Y Huevo':151, 'Lomito':36, 'Bacon Y Tomate':35}
-          ,formasPago:null
+          ,formasPago:{'PEYA TARJETA':21150000, 'MERCADOPAGO QR':19573040, 'EFECTIVO':9274110, 'CREDITO':3020040, 'PEYA EFECTIVO':2944600, 'DEBITO':2645340, 'Tarjeta de Credito Supervielle':601000, 'MASDELIVERY EFT':533020, 'MASDELIVERY':484800, 'Tarjeta de Credito Frances (Open Pay)':261200, 'CUENTA CORRIENTE':117160, 'MERCADOPAGO MANUAL':46550}
         },
         puntilla: {
           burgers: {'Gollum Signature':1417, 'Crispy Bliss':1390, 'John Bacon':1011, 'L.A Americana':703, 'Cheese Burger':532, 'Burnin Joe':290, 'Sweet Alabama':252, 'Hot Honey Ranch':248, 'Biggie':113, 'Denver':21},
@@ -414,40 +414,43 @@ const MESES = {
           horaVentas:[0.012, 0.008, 1.89, 7.283, 6.336, 2.587, 1.007, 0.784, 0.656, 3.075, 12.413, 29.958, 21.356, 10.487, 1.672]
           ,biggie:{'Gollum':18, 'Sweet Alabama':11, 'Cheese Burger':11, 'L.A Americana':43, 'Crispy Bliss':29, 'Burnin Joe':1}
           ,tostados:{'Lomito Y Huevo':5, 'Lomito':5, 'Bacon Y Tomate':4}
-          ,formasPago:null
+          ,formasPago:{'MERCADOPAGO QR':34961865, 'EFECTIVO':22367080, 'PEYA TARJETA':21840080, 'DEBITO':11373250, 'PEYA EFECTIVO':3357229, 'MASDELIVERY EFT':2215340, 'MASDELIVERY':1787400, 'CREDITO':867950, 'Tarjeta de Credito Supervielle':437000, 'MERCADOPAGO MANUAL':203025, 'Tarjeta de Credito Frances (Open Pay)':113950}
         }
       },
       mayo2026: {
         label: 'Mayo 2026', dias: 31, diasCount: [4, 4, 4, 4, 5, 5, 5],
         ciudad: {
-          burgers: {'Crispy Bliss':1063, 'Gollum Signature':783, 'John Bacon':467, 'L.A Americana':408, 'Cheese Burger':325, 'Sweet Alabama':187, 'Burnin Joe':147, '7TH STREET':136, 'Biggie':101, 'Denver':14, 'Hot Honey Ranch':2},
-          jr:1526, doble:1914, xl:193, total:3633,
-          acompanante:{'Con Papas':3257, 'Sin Papas':309, 'Aros de Cebolla':0},
+          burgers: {'Crispy Bliss':1063, 'Gollum Signature':783, 'John Bacon':467, 'L.A Americana':408, 'Cheese Burger':325, 'Sweet Alabama':187, 'Burnin Joe':147, '7th Street':136, 'Biggie':101, 'Denver':14, 'Hot Honey Ranch':2},
+          jr:1295, doble:1914, xl:193, total:3633,
+          acompanante:{'Con Papas':3257, 'Sin Papas':309, 'Aros de Cebolla':48},
           pan:{'Pan Regular':3453, 'Pan Sin Gluten':127},
-          salsa:{'Salsa CDL':508, 'Cebolla Caramelizada':232, 'Sin Salsa / Otra':27},
+          salsa:{'Salsa CDL':508, 'Cebolla Caramelizada':232},
           ventaTotal:64821873,
           totalDocs:2580,
-          ticketPromedio:25125,
+          ticketPromedio:25124,
           ventaDias:[4860980, 5011745, 4972990, 13008235, 16100005, 11576600, 9291318],
           horaLabels:['9h', '10h', '11h', '12h', '13h', '14h', '15h', '16h', '17h', '18h', '19h', '20h', '21h', '22h', '23h', '0h'],
           horaVentas:[0.197, 0.404, 0.628, 2.545, 5.581, 4.647, 1.956, 1.863, 1.356, 1.483, 2.618, 7.718, 14.605, 12.837, 5.884, 0.499]
-          ,biggie:{'L.A Americana':46, 'Gollum':17, 'Crispy Bliss':16, 'Sweet Alabama':10, 'Cheese Burger':8, 'Burnin Joe':4}
-          ,formasPago:{'PedidosYa':26022660, 'MercadoPago':20058280, 'Efectivo':8657710, 'Crédito':2884065, 'Débito':2423660, 'MasDelivery':2321750, 'Otros':100320}
+          ,biggie:{'Gollum':17, 'Sweet Alabama':10, 'Cheese Burger':8, 'L.A Americana':46, 'Crispy Bliss':16, 'Burnin Joe':4}
+          ,sanguches:{'Joven':60, 'Joven Medio':26, 'Crudeli':20, 'Crocante':17}
+          ,tostados:{'Lomito Y Huevo':157, 'Bacon Y Tomate':42, 'Lomito':25}
+          ,formasPago:{'PEYA TARJETA':24163570, 'MERCADOPAGO QR':20232780, 'EFECTIVO':9072900, 'PEYA EFECTIVO':3292228, 'DEBITO':2492860, 'CREDITO':2296965, 'MASDELIVERY':1318500, 'MASDELIVERY EFT':1019450, 'Tarjeta de Credito Frances (Open Pay)':361000, 'Tarjeta de Credito Supervielle':311900, 'MERCADOPAGO MANUAL':159400, 'CUENTA CORRIENTE':100320}
         },
         puntilla: {
-          burgers: {'Crispy Bliss':1642, 'Gollum Signature':1630, 'John Bacon':829, 'L.A Americana':762, 'Cheese Burger':560, 'Sweet Alabama':280, 'Burnin Joe':240, '7TH STREET':190, 'Biggie':115, 'Denver':34, 'Hot Honey Ranch':1},
-          jr:2447, doble:3353, xl:483, total:6283,
-          acompanante:{'Con Papas':5938, 'Sin Papas':202, 'Aros de Cebolla':0},
+          burgers: {'Crispy Bliss':1642, 'Gollum Signature':1630, 'John Bacon':829, 'L.A Americana':762, 'Cheese Burger':560, 'Sweet Alabama':280, 'Burnin Joe':240, '7th Street':190, 'Biggie':115, 'Denver':34, 'Hot Honey Ranch':1},
+          jr:2052, doble:3353, xl:483, total:6283,
+          acompanante:{'Con Papas':5938, 'Sin Papas':202, 'Aros de Cebolla':41},
           pan:{'Pan Regular':6087, 'Pan Sin Gluten':105},
-          salsa:{'Salsa CDL':1054, 'Cebolla Caramelizada':431, 'Sin Salsa / Otra':109},
+          salsa:{'Salsa CDL':1054, 'Cebolla Caramelizada':431},
           ventaTotal:102467220,
           totalDocs:3222,
           ticketPromedio:31802,
           ventaDias:[7032450, 6459885, 8137957, 15748160, 21699714, 25004600, 18384454],
           horaLabels:['11h', '12h', '13h', '14h', '15h', '16h', '17h', '18h', '19h', '20h', '21h', '22h', '23h', '0h'],
           horaVentas:[0.048, 2.194, 7.789, 6.842, 3.006, 1.198, 0.658, 1.007, 3.884, 16.148, 28.121, 20.453, 9.056, 2.073]
-          ,biggie:{'L.A Americana':34, 'Crispy Bliss':28, 'Gollum':26, 'Sweet Alabama':15, 'Cheese Burger':11, 'Burnin Joe':1}
-          ,formasPago:{'MercadoPago':31138775, 'PedidosYa':27596835, 'Efectivo':19765950, 'Débito':11675050, 'MasDelivery':7874350, 'Crédito':845800}
+          ,biggie:{'Gollum':26, 'Sweet Alabama':15, 'Cheese Burger':11, 'L.A Americana':34, 'Crispy Bliss':28, 'Burnin Joe':1}
+          ,tostados:{'Bacon Y Tomate':5, 'Lomito':4, 'Lomito Y Huevo':3}
+          ,formasPago:{'MERCADOPAGO QR':32253685, 'PEYA TARJETA':24880456, 'EFECTIVO':20441410, 'DEBITO':12111380, 'MASDELIVERY':4541600, 'PEYA EFECTIVO':3718819, 'MASDELIVERY EFT':3614070, 'Tarjeta de Credito Frances (Open Pay)':410700, 'CREDITO':406100, 'MERCADOPAGO MANUAL':60000, 'Tarjeta de Credito Supervielle':29000}
         }
       },
       junio2026: {
