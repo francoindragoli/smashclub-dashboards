@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuentas Corrientes Proveedores — Smash Club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Passion+One:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" crossorigin="anonymous"></script>
+<style>
+:root{
+  --am:#f6d01e;--vl:#412d7d;--vd:#6ebd89;--bg:#0e0b1a;--sf:#1a1530;--sf2:#231d3e;
+  --bd:#2e2655;--tx:#e8e4f0;--mt:#7a6fa0;--rd:#f87171;--rdm:rgba(248,113,113,.15);
+  --lp:#60a5fa;  /* La Puntilla — azul */
+  --cd:#fb923c;  /* Ciudad — naranja */
+  --cp:#a78bfa;  /* Compartido — violeta */
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--tx);font-size:13px;}
+
+/* ── Header ── */
+.hdr{background:var(--vl);padding:14px 16px;border-bottom:3px solid var(--am);}
+.hdr-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;}
+.logo-t{font-family:'Passion One',sans-serif;font-weight:700;font-size:26px;color:#fff;letter-spacing:1px;line-height:1;}
+.logo-t span{color:var(--am);}
+.logo-s{font-family:'Passion One',sans-serif;font-weight:400;font-size:11px;letter-spacing:3px;color:rgba(255,255,255,.45);text-transform:uppercase;margin-top:2px;}
+.hm{font-size:10px;color:rgba(255,255,255,.28);text-align:right;line-height:1.8;white-space:nowrap;}
+
+/* ── KPI row ── */
+.kpi-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+.kpi-group{display:flex;align-items:stretch;gap:0;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.1);}
+.kpi-group-label{writing-mode:vertical-rl;text-orientation:mixed;transform:rotate(180deg);font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:8px 6px;background:rgba(0,0,0,.3);color:rgba(255,255,255,.4);}
+.kpi-group-label.lp{color:var(--lp);}
+.kpi-group-label.cd{color:var(--cd);}
+.kpi-group-label.cp{color:var(--cp);}
+.kpi{text-align:center;background:rgba(0,0,0,.25);padding:7px 12px;min-width:80px;}
+.kpi+.kpi{border-left:1px solid rgba(255,255,255,.07);}
+.kv{font-family:'Passion One',sans-serif;font-weight:700;font-size:20px;line-height:1;}
+.kv.am{color:var(--am);}.kv.vd{color:var(--vd);}.kv.wh{color:#fff;}.kv.rd{color:var(--rd);}
+.kv.lp{color:var(--lp);}.kv.cd{color:var(--cd);}.kv.cp{color:var(--cp);}
+.kl{font-size:9px;color:rgba(255,255,255,.4);margin-top:2px;text-transform:uppercase;letter-spacing:.8px;}
+
+/* ── Established badges ── */
+.ebadge{display:inline-block;padding:1px 7px;border-radius:12px;font-size:10px;font-weight:700;letter-spacing:.4px;white-space:nowrap;}
+.e-lp{background:rgba(96,165,250,.15);color:var(--lp);border:1px solid rgba(96,165,250,.3);}
+.e-cd{background:rgba(251,146,60,.15);color:var(--cd);border:1px solid rgba(251,146,60,.3);}
+.e-cp{background:rgba(167,139,250,.15);color:var(--cp);border:1px solid rgba(167,139,250,.3);}
+.e-mx{background:rgba(246,208,30,.08);color:var(--am);border:1px solid rgba(246,208,30,.2);font-size:9px;}
+
+/* ── Alert bar ── */
+.alert-bar{background:rgba(248,113,113,.08);border-bottom:1px solid rgba(248,113,113,.25);padding:7px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:34px;}
+.alert-bar.hidden{display:none;}
+.alert-icon{font-size:14px;flex-shrink:0;}
+.alert-chips{display:flex;gap:6px;flex-wrap:wrap;}
+.chip{background:rgba(248,113,113,.15);border:1px solid rgba(248,113,113,.3);border-radius:20px;padding:2px 10px;font-size:11px;color:var(--rd);white-space:nowrap;}
+.chip.soon{background:rgba(246,208,30,.1);border-color:rgba(246,208,30,.3);color:var(--am);}
+
+/* ── Tabs ── */
+.tabs{display:flex;background:var(--sf);border-bottom:2px solid var(--bd);padding:0 12px;gap:2px;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.tab{padding:10px 14px;cursor:pointer;font-family:'Passion One',sans-serif;font-weight:400;font-size:13px;letter-spacing:1px;color:var(--mt);border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .15s;text-transform:uppercase;white-space:nowrap;}
+.tab.active{color:var(--am);border-bottom-color:var(--am);}
+.tab:hover:not(.active){color:var(--tx);}
+.panel{display:none;padding:12px;}
+.panel.active{display:block;}
+
+/* ── Filters ── */
+.filter-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+.fbtn{background:var(--sf);border:1px solid var(--bd);color:var(--mt);border-radius:20px;padding:4px 12px;font-size:12px;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.fbtn.active{background:var(--am);border-color:var(--am);color:#000;font-weight:600;}
+.fbtn:hover:not(.active){border-color:var(--am);color:var(--am);}
+.fbtn.e-lp-btn.active{background:var(--lp);border-color:var(--lp);color:#000;}
+.fbtn.e-lp-btn:hover:not(.active){border-color:var(--lp);color:var(--lp);}
+.fbtn.e-cd-btn.active{background:var(--cd);border-color:var(--cd);color:#000;}
+.fbtn.e-cd-btn:hover:not(.active){border-color:var(--cd);color:var(--cd);}
+.fbtn.e-cp-btn.active{background:var(--cp);border-color:var(--cp);color:#000;}
+.fbtn.e-cp-btn:hover:not(.active){border-color:var(--cp);color:var(--cp);}
+.fsearch{flex:1;min-width:160px;max-width:260px;background:var(--sf);border:1px solid var(--bd);color:var(--tx);border-radius:20px;padding:4px 14px;font-size:12px;outline:none;}
+.fsearch:focus{border-color:var(--am);}
+.fsearch::placeholder{color:var(--mt);}
+.sort-label{font-size:11px;color:var(--mt);}
+.sort-sel{background:var(--sf);border:1px solid var(--bd);color:var(--tx);border-radius:6px;padding:3px 8px;font-size:12px;cursor:pointer;}
+.fgroup-sep{width:1px;height:20px;background:var(--bd);flex-shrink:0;}
+
+/* ── Main provider table ── */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:8px;border:1px solid var(--bd);}
+table.main-tbl{width:100%;border-collapse:collapse;min-width:760px;}
+.main-tbl thead th{background:var(--sf2);color:var(--mt);font-family:'Passion One',sans-serif;font-weight:400;font-size:11px;letter-spacing:1px;text-transform:uppercase;padding:9px 10px;text-align:right;border-bottom:2px solid var(--am);white-space:nowrap;cursor:pointer;user-select:none;}
+.main-tbl thead th:first-child{text-align:left;cursor:default;}
+.main-tbl thead th.sortable:hover{color:var(--am);}
+.main-tbl thead th .sort-icon{opacity:.35;margin-left:3px;font-size:9px;}
+.main-tbl thead th.sorted .sort-icon{opacity:1;color:var(--am);}
+.main-tbl td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:right;vertical-align:middle;}
+.main-tbl tr.prov-row{cursor:pointer;}
+.main-tbl tr.prov-row:hover td{background:var(--sf);}
+.main-tbl tr.prov-row.expanded td{background:var(--sf);border-bottom:none;}
+.prov-name{display:flex;align-items:center;gap:6px;font-weight:600;color:#fff;font-size:13px;}
+.expand-arrow{font-size:10px;color:var(--mt);transition:transform .2s;flex-shrink:0;}
+.prov-row.expanded .expand-arrow{transform:rotate(90deg);}
+
+/* ── Progress bar ── */
+.ratio-bar{display:inline-flex;align-items:center;gap:5px;}
+.ratio-track{background:var(--bd);border-radius:3px;height:6px;width:55px;overflow:hidden;flex-shrink:0;}
+.ratio-fill{height:100%;border-radius:3px;transition:width .3s;}
+.ratio-pct{font-size:11px;min-width:30px;text-align:right;}
+
+/* ── Badge ── */
+.badge{display:inline-block;padding:1px 7px;border-radius:4px;font-family:'Passion One',sans-serif;font-size:12px;letter-spacing:.4px;}
+.bvd{background:rgba(110,189,137,.15);color:var(--vd);border:1px solid rgba(110,189,137,.3);}
+.brd{background:var(--rdm);color:var(--rd);border:1px solid rgba(248,113,113,.3);}
+.bam{background:rgba(246,208,30,.12);color:var(--am);border:1px solid rgba(246,208,30,.25);}
+.bnone{color:var(--mt);font-size:11px;}
+
+/* ── Invoice detail rows ── */
+.detail-row{display:none;}
+.detail-row.visible{display:table-row;}
+.detail-row td{background:var(--sf2)!important;padding:0;border-bottom:1px solid var(--bd);}
+.detail-inner{padding:6px 10px 10px 36px;}
+.inv-tbl{width:100%;border-collapse:collapse;font-size:12px;}
+.inv-tbl th{color:var(--mt);font-family:'Passion One',sans-serif;font-size:10px;letter-spacing:.8px;text-transform:uppercase;padding:5px 8px;text-align:right;border-bottom:1px solid var(--bd);}
+.inv-tbl th:first-child{text-align:left;}
+.inv-tbl td{padding:5px 8px;border-bottom:1px solid rgba(46,38,85,.5);text-align:right;color:var(--tx);}
+.inv-tbl td:first-child{text-align:left;color:var(--mt);}
+.inv-tbl tr:last-child td{border-bottom:none;}
+.inv-tbl tr:hover td{background:rgba(255,255,255,.03);}
+.ov-bad{color:var(--rd);font-size:11px;}
+.ov-soon{color:var(--am);font-size:11px;}
+.ov-ok{color:var(--vd);font-size:11px;}
+
+/* ── Establishment comparison cards ── */
+.estab-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px;}
+@media(max-width:600px){.estab-grid{grid-template-columns:1fr;}}
+.estab-card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;position:relative;overflow:hidden;}
+.estab-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.estab-card.lp::before{background:var(--lp);}
+.estab-card.cd::before{background:var(--cd);}
+.estab-card.cp::before{background:var(--cp);}
+.estab-name{font-family:'Passion One',sans-serif;font-size:16px;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;}
+.estab-name.lp{color:var(--lp);}
+.estab-name.cd{color:var(--cd);}
+.estab-name.cp{color:var(--cp);}
+.estab-kpis{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px;}
+.estab-kpi{flex:1;min-width:80px;}
+.estab-kv{font-family:'Passion One',sans-serif;font-size:22px;line-height:1;}
+.estab-kl{font-size:9px;color:var(--mt);text-transform:uppercase;letter-spacing:.8px;margin-top:2px;}
+.estab-bar{height:6px;border-radius:3px;background:var(--bd);overflow:hidden;margin-top:8px;}
+.estab-bar-fill{height:100%;border-radius:3px;}
+
+/* ── Charts grid ── */
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+@media(max-width:640px){.cgrid{grid-template-columns:1fr;}}
+.cc{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:12px;}
+.cc-title{font-family:'Passion One',sans-serif;font-size:14px;color:var(--am);letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px;}
+.cc-h240{height:240px;}
+
+/* ── Aging breakdown cards ── */
+.aging-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
+@media(max-width:500px){.aging-grid{grid-template-columns:repeat(2,1fr);}}
+.aging-card{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;text-align:center;}
+.aging-val{font-family:'Passion One',sans-serif;font-size:20px;color:#fff;}
+.aging-lbl{font-size:10px;color:var(--mt);text-transform:uppercase;letter-spacing:.8px;margin-top:3px;}
+.aging-card.a0{border-top:2px solid var(--vd);}
+.aging-card.a30{border-top:2px solid var(--am);}
+.aging-card.a60{border-top:2px solid #fb923c;}
+.aging-card.a90{border-top:2px solid var(--rd);}
+
+/* ── All-invoices tab ── */
+.all-inv-tbl{width:100%;border-collapse:collapse;font-size:12px;}
+.all-inv-tbl thead th{background:var(--sf2);color:var(--mt);font-family:'Passion One',sans-serif;font-size:10px;letter-spacing:.8px;text-transform:uppercase;padding:8px 10px;text-align:right;border-bottom:2px solid var(--am);white-space:nowrap;cursor:pointer;}
+.all-inv-tbl thead th:first-child{text-align:left;}
+.all-inv-tbl td{padding:6px 10px;border-bottom:1px solid var(--bd);text-align:right;}
+.all-inv-tbl td:first-child{text-align:left;color:var(--mt);}
+.all-inv-tbl tr:hover td{background:var(--sf);}
+.nm{color:var(--mt);font-size:12px;}
+
+/* ── Total row ── */
+.total-row td{background:var(--sf)!important;color:var(--am);font-family:'Passion One',sans-serif;font-size:11px;letter-spacing:1px;border-top:1px solid var(--vl)!important;font-weight:400;}
+
+@media(max-width:480px){.logo-t{font-size:20px;}.kv{font-size:17px;}.hdr{padding:10px 12px;}.panel{padding:8px;}.kpi-row{gap:5px;}}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<div class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="logo-t">SMASH <span>CLUB</span></div>
+      <div class="logo-s">Cuentas Corrientes Proveedores</div>
+    </div>
+    <div class="hm" id="hm"></div>
+  </div>
+  <div class="kpi-row">
+    <!-- Total general -->
+    <div class="kpi-group">
+      <div class="kpi-group-label">TOTAL</div>
+      <div class="kpi"><div class="kv wh" id="k-pend"></div><div class="kl">Pendiente</div></div>
+      <div class="kpi"><div class="kv rd"  id="k-venc"></div><div class="kl">Vencida</div></div>
+      <div class="kpi"><div class="kv vd"  id="k-vig"></div><div class="kl">Vigente</div></div>
+      <div class="kpi"><div class="kv am"  id="k-pct"></div><div class="kl">% Vencida</div></div>
+    </div>
+    <!-- La Puntilla -->
+    <div class="kpi-group">
+      <div class="kpi-group-label lp">PUNTILLA</div>
+      <div class="kpi"><div class="kv lp" id="k-lp-pend"></div><div class="kl">Pendiente</div></div>
+      <div class="kpi"><div class="kv rd"  id="k-lp-venc"></div><div class="kl">Vencida</div></div>
+    </div>
+    <!-- Ciudad -->
+    <div class="kpi-group">
+      <div class="kpi-group-label cd">CIUDAD</div>
+      <div class="kpi"><div class="kv cd" id="k-cd-pend"></div><div class="kl">Pendiente</div></div>
+      <div class="kpi"><div class="kv rd"  id="k-cd-venc"></div><div class="kl">Vencida</div></div>
+    </div>
+    <!-- Compartido -->
+    <div class="kpi-group">
+      <div class="kpi-group-label cp">COMPART.</div>
+      <div class="kpi"><div class="kv cp" id="k-cp-pend"></div><div class="kl">Pendiente</div></div>
+    </div>
+    <!-- Plazo -->
+    <div class="kpi-group">
+      <div class="kpi-group-label">INFO</div>
+      <div class="kpi"><div class="kv am" id="k-plazo"></div><div class="kl">Plazo</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ ALERT BAR ═══════════ -->
+<div class="alert-bar" id="alert-bar">
+  <span class="alert-icon">⚠️</span>
+  <span style="font-size:11px;color:var(--rd);font-weight:600;white-space:nowrap">Vencidas recientes:</span>
+  <div class="alert-chips" id="alert-chips"></div>
+  <span style="font-size:11px;color:var(--am);font-weight:600;white-space:nowrap;margin-left:8px" id="alert-soon-label"></span>
+  <div class="alert-chips" id="alert-soon-chips"></div>
+</div>
+
+<!-- ═══════════ TABS ═══════════ -->
+<div class="tabs">
+  <div class="tab active" onclick="showTab('resumen')">Resumen</div>
+  <div class="tab" onclick="showTab('proveedores')">Por Proveedor</div>
+  <div class="tab" onclick="showTab('facturas')">Facturas</div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB: RESUMEN
+══════════════════════════════════════════════ -->
+<div class="panel active" id="panel-resumen">
+
+  <!-- Establecimiento comparison -->
+  <div class="estab-grid">
+    <div class="estab-card lp">
+      <div class="estab-name lp">🏡 La Puntilla</div>
+      <div class="estab-kpis">
+        <div class="estab-kpi">
+          <div class="estab-kv" id="ep-lp-pend" style="color:var(--lp)"></div>
+          <div class="estab-kl">Pendiente</div>
+        </div>
+        <div class="estab-kpi">
+          <div class="estab-kv" id="ep-lp-venc" style="color:var(--rd)"></div>
+          <div class="estab-kl">Vencida</div>
+        </div>
+        <div class="estab-kpi">
+          <div class="estab-kv" id="ep-lp-vig" style="color:var(--vd)"></div>
+          <div class="estab-kl">Vigente</div>
+        </div>
+      </div>
+      <div style="font-size:10px;color:var(--mt)" id="ep-lp-meta"></div>
+      <div class="estab-bar"><div class="estab-bar-fill" id="ep-lp-bar" style="background:var(--rd)"></div></div>
+      <div style="font-size:9px;color:var(--mt);margin-top:4px">% Vencida</div>
+    </div>
+    <div class="estab-card cd">
+      <div class="estab-name cd">🏙️ Ciudad</div>
+      <div class="estab-kpis">
+        <div class="estab-kpi">
+          <div class="estab-kv" id="ep-cd-pend" style="color:var(--cd)"></div>
+          <div class="estab-kl">Pendiente</div>
+        </div>
+        <div class="estab-kpi">
+          <div class="estab-kv" id="ep-cd-venc" style="color:var(--rd)"></div>
+          <div class="estab-kl">Vencida</div>
+        </div>
+        <div class="estab-kpi">
+          <div class="estab-kv" id="ep-cd-vig" style="color:var(--vd)"></div>
+          <div class="estab-kl">Vigente</div>
+        </div>
+      </div>
+      <div style="font-size:10px;color:var(--mt)" id="ep-cd-meta"></div>
+      <div class="estab-bar"><div class="estab-bar-fill" id="ep-cd-bar" style="background:var(--rd)"></div></div>
+      <div style="font-size:9px;color:var(--mt);margin-top:4px">% Vencida</div>
+    </div>
+    <div class="estab-card cp">
+      <div class="estab-name cp">🔄 Compartido</div>
+      <div class="estab-kpis">
+        <div class="estab-kpi">
+          <div class="estab-kv" id="ep-cp-pend" style="color:var(--cp)"></div>
+          <div class="estab-kl">Pendiente</div>
+        </div>
+        <div class="estab-kpi">
+          <div class="estab-kv" id="ep-cp-venc" style="color:var(--rd)"></div>
+          <div class="estab-kl">Vencida</div>
+        </div>
+        <div class="estab-kpi">
+          <div class="estab-kv" id="ep-cp-vig" style="color:var(--vd)"></div>
+          <div class="estab-kl">Vigente</div>
+        </div>
+      </div>
+      <div style="font-size:10px;color:var(--mt)" id="ep-cp-meta"></div>
+      <div class="estab-bar"><div class="estab-bar-fill" id="ep-cp-bar" style="background:var(--rd)"></div></div>
+      <div style="font-size:9px;color:var(--mt);margin-top:4px">% Vencida</div>
+    </div>
+  </div>
+
+  <!-- Aging -->
+  <div class="aging-grid">
+    <div class="aging-card a0"><div class="aging-val" id="ag0"></div><div class="aging-lbl">0–30 días</div></div>
+    <div class="aging-card a30"><div class="aging-val" id="ag30"></div><div class="aging-lbl">30–60 días</div></div>
+    <div class="aging-card a60"><div class="aging-val" id="ag60"></div><div class="aging-lbl">60–90 días</div></div>
+    <div class="aging-card a90"><div class="aging-val" id="ag90"></div><div class="aging-lbl">+90 días</div></div>
+  </div>
+
+  <!-- Charts -->
+  <div class="cgrid">
+    <div class="cc cc-h240"><div class="cc-title">La Puntilla vs Ciudad — Pendiente</div><canvas id="ch-estab"></canvas></div>
+    <div class="cc cc-h240"><div class="cc-title">Distribución Vencida / Vigente</div><canvas id="ch-donut"></canvas></div>
+  </div>
+  <div class="cc" style="margin-bottom:10px"><div class="cc-title">Top Proveedores por Saldo Pendiente</div><div style="height:280px"><canvas id="ch-top"></canvas></div></div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB: POR PROVEEDOR
+══════════════════════════════════════════════ -->
+<div class="panel" id="panel-proveedores">
+  <div class="filter-bar">
+    <!-- Estado -->
+    <button class="fbtn active" onclick="setFilter('all',this,'estado')">Todos</button>
+    <button class="fbtn" onclick="setFilter('vencida',this,'estado')">Solo Vencida</button>
+    <button class="fbtn" onclick="setFilter('vigente',this,'estado')">Con Vigente</button>
+    <button class="fbtn" onclick="setFilter('overdue90',this,'estado')">+90 días</button>
+    <div class="fgroup-sep"></div>
+    <!-- Establecimiento -->
+    <button class="fbtn e-lp-btn" onclick="setFilter('la_puntilla',this,'estab')">🏡 La Puntilla</button>
+    <button class="fbtn e-cd-btn" onclick="setFilter('ciudad',this,'estab')">🏙️ Ciudad</button>
+    <button class="fbtn e-cp-btn" onclick="setFilter('compartido',this,'estab')">🔄 Compartido</button>
+    <div class="fgroup-sep"></div>
+    <!-- Sort + Search -->
+    <span class="sort-label">Ord:</span>
+    <select class="sort-sel" onchange="setSortProv(this.value)" id="sort-prov-sel">
+      <option value="pendiente">Pendiente ↓</option>
+      <option value="vencida">Vencida ↓</option>
+      <option value="nombre">Nombre A–Z</option>
+      <option value="dias">Días vencido ↓</option>
+    </select>
+    <input class="fsearch" id="prov-search" placeholder="🔍 Buscar proveedor…" oninput="renderProvTable()">
+  </div>
+  <div class="tbl-wrap">
+    <table class="main-tbl" id="prov-tbl">
+      <thead>
+        <tr>
+          <th style="text-align:left;min-width:200px">Proveedor</th>
+          <th class="sortable sorted" data-col="pendiente" onclick="colSort('pendiente')">Pendiente <span class="sort-icon">▼</span></th>
+          <th class="sortable" data-col="vencida" onclick="colSort('vencida')">Vencida <span class="sort-icon">▼</span></th>
+          <th>% Venc</th>
+          <th class="sortable" data-col="vigente" onclick="colSort('vigente')">Vigente <span class="sort-icon">▼</span></th>
+          <th>Sucursal</th>
+          <th>Aging</th>
+          <th>Facturas</th>
+        </tr>
+      </thead>
+      <tbody id="prov-tbody"></tbody>
+      <tfoot id="prov-tfoot"></tfoot>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB: FACTURAS
+══════════════════════════════════════════════ -->
+<div class="panel" id="panel-facturas">
+  <div class="filter-bar">
+    <button class="fbtn active" onclick="setFiltFact('all',this,'estado')">Todas</button>
+    <button class="fbtn" onclick="setFiltFact('vencida',this,'estado')">Vencidas</button>
+    <button class="fbtn" onclick="setFiltFact('vigente',this,'estado')">Vigentes</button>
+    <button class="fbtn" onclick="setFiltFact('soon',this,'estado')">Vence en 7d</button>
+    <div class="fgroup-sep"></div>
+    <button class="fbtn e-lp-btn" onclick="setFiltFact('la_puntilla',this,'estab')">🏡 La Puntilla</button>
+    <button class="fbtn e-cd-btn" onclick="setFiltFact('ciudad',this,'estab')">🏙️ Ciudad</button>
+    <button class="fbtn e-cp-btn" onclick="setFiltFact('compartido',this,'estab')">🔄 Compartido</button>
+    <input class="fsearch" id="fact-search" placeholder="🔍 Proveedor o serie…" oninput="renderFactTable()">
+    <span id="fact-count" style="font-size:11px;color:var(--mt);margin-left:auto;"></span>
+  </div>
+  <div class="tbl-wrap">
+    <table class="all-inv-tbl">
+      <thead>
+        <tr>
+          <th>Proveedor</th>
+          <th style="text-align:center">Sucursal</th>
+          <th onclick="sortFact('fecha')">Fecha ▼</th>
+          <th onclick="sortFact('importe_pendiente')">Importe ▼</th>
+          <th>Serie</th>
+          <th onclick="sortFact('fecha_vencimiento')">Vencimiento ▼</th>
+          <th onclick="sortFact('dias_vencida')">Estado ▼</th>
+        </tr>
+      </thead>
+      <tbody id="fact-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const D = {"generado":"05/10/2026 12:09","fecha_extraccion":"2026-10-05","plazo_pago_dias":7,"modo_establecimiento":"serie_factura","pv_map":{"0001":"la_puntilla","0002":"ciudad"},"total_pendiente":153653953.1,"total_vencida":144589340.86,"total_vigente":9064612.24,"por_establecimiento":{"compartido":{"nombre":"Compartido","pendiente":76462822.02,"vencida":67398209.78,"vigente":9064612.24,"cant_facturas":259,"cant_proveedores":31},"la_puntilla":{"nombre":"La Puntilla","pendiente":16031477.68,"vencida":16031477.68,"vigente":0.0,"cant_facturas":34,"cant_proveedores":4},"ciudad":{"nombre":"Ciudad","pendiente":61159653.4,"vencida":61159653.4,"vigente":0.0,"cant_facturas":99,"cant_proveedores":13}},"proveedores":[{"proveedor":"ORIGEN SOCIEDAD ANONIMA","d0_30":18023497.09,"d30_60":20746165.05,"d60_90":17331347.61,"d90_mas":23732205.18,"pendiente":79833214.93,"vencida":78055161.49,"vigente":1778053.44,"cant_facturas":190,"establecimientos":["ciudad","compartido","la_puntilla"]},{"proveedor":"BBVA Cheques (Destino Joven)","d0_30":0.0,"d30_60":0.0,"d60_90":0.0,"d90_mas":30400000.0,"pendiente":30400000.0,"vencida":30400000.0,"vigente":0.0,"cant_facturas":1,"establecimientos":["ciudad"]},{"proveedor":"L.G. OESTE CONGELADOS S.A.S.","d0_30":12264396.7,"d30_60":0.0,"d60_90":0.0,"d90_mas":0.0,"pendiente":12264396.7,"vencida":8459046.74,"vigente":3805349.96,"cant_facturas":12,"establecimientos":["compartido"]},{"proveedor":"GREAT BREAD SAS","d0_30":4188473.53,"d30_60":2389075.88,"d60_90":0.0,"d90_mas":0.0,"pendiente":6577549.41,"vencida":5981750.13,"vigente":595799.28,"cant_facturas":27,"establecimientos":["ciudad","compartido"]},{"proveedor":"SUREDA JUAN CARLOS","d0_30":2046282.31,"d30_60":1698865.95,"d60_90":1326158.09,"d90_mas":672671.0,"pendiente":5743977.35,"vencida":5374352.33,"vigente":369625.02,"cant_facturas":60,"establecimientos":["ciudad","compartido"]},{"proveedor":"DISTROSOL SOCIEDAD ANONIMA","d0_30":1149026.64,"d30_60":927730.62,"d60_90":362070.76,"d90_mas":0.0,"pendiente":2438828.02,"vencida":2145681.88,"vigente":293146.14,"cant_facturas":22,"establecimientos":["ciudad","compartido"]},{"proveedor":"CUTULI ALFREDO CLAUDIO","d0_30":484416.24,"d30_60":148830.0,"d60_90":1388717.0,"d90_mas":0.0,"pendiente":2021963.24,"vencida":1537547.0,"vigente":484416.24,"cant_facturas":3,"establecimientos":["ciudad","compartido"]},{"proveedor":"BACA LOGISTICA CUYO S.A.S","d0_30":1610602.16,"d30_60":135430.21,"d60_90":0.0,"d90_mas":0.0,"pendiente":1746032.37,"vencida":1384383.45,"vigente":361648.92,"cant_facturas":10,"establecimientos":["compartido","la_puntilla"]},{"proveedor":"S.A. ANGULO AGROPECUARIA E INMOBILIARIA","d0_30":1153106.02,"d30_60":496526.25,"d60_90":0.0,"d90_mas":0.0,"pendiente":1649632.27,"vencida":1495165.39,"vigente":154466.88,"cant_facturas":8,"establecimientos":["ciudad","compartido"]},{"proveedor":"ROBERTO ALCARAZ S.A","d0_30":902345.38,"d30_60":731559.87,"d60_90":0.0,"d90_mas":0.0,"pendiente":1633905.25,"vencida":1633905.25,"vigente":0.0,"cant_facturas":4,"establecimientos":["ciudad","compartido"]},{"proveedor":"HAWAII DISTRIBUCION S.A.","d0_30":1209042.91,"d30_60":0.0,"d60_90":0.0,"d90_mas":0.0,"pendiente":1209042.91,"vencida":790238.7,"vigente":418804.21,"cant_facturas":3,"establecimientos":["compartido"]},{"proveedor":"AGUSTIN HIDALGO (ADMIN Y CONTADOR)","d0_30":0.0,"d30_60":0.0,"d60_90":0.0,"d90_mas":1100000.0,"pendiente":1100000.0,"vencida":1100000.0,"vigente":0.0,"cant_facturas":2,"establecimientos":["compartido"]},{"proveedor":"CAROLINA FINORIO (MKT)","d0_30":0.0,"d30_60":0.0,"d60_90":0.0,"d90_mas":1000000.0,"pendiente":1000000.0,"vencida":1000000.0,"vigente":0.0,"cant_facturas":2,"establecimientos":["compartido"]},{"proveedor":"TOMAKO S.A","d0_30":637781.01,"d30_60":270273.95,"d60_90":0.0,"d90_mas":0.0,"pendiente":908054.96,"vencida":625035.98,"vigente":283018.98,"cant_facturas":5,"establecimientos":["ciudad","compartido"]},{"proveedor":"CASETTI TOMAS (ABOGADO LABORAL)","d0_30":0.0,"d30_60":0.0,"d60_90":0.0,"d90_mas":600000.0,"pendiente":600000.0,"vencida":600000.0,"vigente":0.0,"cant_facturas":3,"establecimientos":["compartido"]},{"proveedor":"CUYOAROMAS SA","d0_30":0.0,"d30_60":119590.35,"d60_90":0.0,"d90_mas":427487.33,"pendiente":547077.68,"vencida":547077.68,"vigente":0.0,"cant_facturas":4,"establecimientos":["ciudad","compartido"]},{"proveedor":"ARNALDO CHAPINI S R L","d0_30":426347.95,"d30_60":0.0,"d60_90":0.0,"d90_mas":0.0,"pendiente":426347.95,"vencida":0.0,"vigente":426347.95,"cant_facturas":1,"establecimientos":["compartido"]},{"proveedor":"ENZO DARIO VELAZQUEZ (RRHH)","d0_30":0.0,"d30_60":0.0,"d60_90":0.0,"d90_mas":420000.0,"pendiente":420000.0,"vencida":420000.0,"vigente":0.0,"cant_facturas":2,"establecimientos":["compartido"]},{"proveedor":"ICG ARGENTINA S.A","d0_30":0.0,"d30_60":0.0,"d60_90":0.0,"d90_mas":415562.4,"pendiente":415562.4,"vencida":415562.4,"vigente":0.0,"cant_facturas":1,"establecimientos":["compartido"]},{"proveedor":"TOMMYS PICKLES","d0_30":329400.0,"d30_60":0.0,"d60_90":0.0,"d90_mas":0.0,"pendiente":329400.0,"vencida":329400.0,"vigente":0.0,"cant_facturas":3,"establecimientos":["compartido"]},{"proveedor":"EL CARIBE","d0_30":123000.06,"d30_60":124079.99,"d60_90":0.0,"d90_mas":0.0,"pendiente":247080.05,"vencida":247080.05,"vigente":0.0,"cant_facturas":2,"establecimientos":["compartido"]},{"proveedor":"JUAN PABLO LOPEZ (ADMIN)","d0_30":0.0,"d30_60":0.0,"d60_90":0.0,"d90_mas":225000.0,"pendiente":225000.0,"vencida":225000.0,"vigente":0.0,"cant_facturas":1,"establecimientos":["compartido"]},{"proveedor":"WAGGON S.A.S","d0_30":217194.15,"d30_60":0.0,"d60_90":0.0,"d90_mas":0.0,"pendiente":217194.15,"vencida":123258.93,"vigente":93935.22,"cant_facturas":3,"establecimientos":["compartido"]},{"proveedor":"EMBOTELLADORA DEL ATLANTICO S.A.","d0_30":0.0,"d30_60":0.0,"d60_90":0.0,"d90_mas":216164.66,"pendiente":216164.66,"vencida":216164.66,"vigente":0.0,"cant_facturas":1,"establecimientos":["ciudad"]},{"proveedor":"CAMPO MARIELA ANALIA","d0_30":209950.13,"d30_60":0.0,"d60_90":0.0,"d90_mas":0.0,"pendiente":209950.13,"vencida":209950.13,"vigente":0.0,"cant_facturas":2,"establecimientos":["compartido"]},{"proveedor":"ROTELLINI GUILLERMO DANIEL","d0_30":0.0,"d30_60":0.0,"d60_90":0.0,"d90_mas":180048.0,"pendiente":180048.0,"vencida":180048.0,"vigente":0.0,"cant_facturas":2,"establecimientos":["compartido"]},{"proveedor":"HOJALDRE SAS","d0_30":128142.44,"d30_60":0.0,"d60_90":40761.45,"d90_mas":0.0,"pendiente":168903.89,"vencida":168903.89,"vigente":0.0,"cant_facturas":4,"establecimientos":["compartido"]},{"proveedor":"ALMAOLIVA S.A.","d0_30":0.0,"d30_60":72600.0,"d60_90":0.0,"d90_mas":72600.0,"pendiente":145200.0,"vencida":145200.0,"vigente":0.0,"cant_facturas":2,"establecimientos":["ciudad"]},{"proveedor":"SANITAL S.A","d0_30":0.0,"d30_60":132737.0,"d60_90":0.0,"d90_mas":0.0,"pendiente":132737.0,"vencida":132737.0,"vigente":0.0,"cant_facturas":1,"establecimientos":["ciudad"]},{"proveedor":"JULIA DELGADO (DISEÑO)","d0_30":0.0,"d30_60":0.0,"d60_90":0.0,"d90_mas":106500.0,"pendiente":106500.0,"vencida":106500.0,"vigente":0.0,"cant_facturas":1,"establecimientos":["compartido"]},{"proveedor":"MATANGA BOMBAL S.A.S.","d0_30":99450.0,"d30_60":0.0,"d60_90":0.0,"d90_mas":0.0,"pendiente":99450.0,"vencida":99450.0,"vigente":0.0,"cant_facturas":2,"establecimientos":["compartido"]},{"proveedor":"ARCHIVO IMPRIMIR S. A.","d0_30":94380.0,"d30_60":0.0,"d60_90":0.0,"d90_mas":0.0,"pendiente":94380.0,"vencida":94380.0,"vigente":0.0,"cant_facturas":1,"establecimientos":["la_puntilla"]},{"proveedor":"JACOMY ANDRES FELIPE","d0_30":93600.0,"d30_60":0.0,"d60_90":0.0,"d90_mas":0.0,"pendiente":93600.0,"vencida":93600.0,"vigente":0.0,"cant_facturas":1,"establecimientos":["la_puntilla"]},{"proveedor":"DI MARCO","d0_30":0.0,"d30_60":0.0,"d60_90":0.0,"d90_mas":72590.33,"pendiente":72590.33,"vencida":72590.33,"vigente":0.0,"cant_facturas":3,"establecimientos":["compartido"]},{"proveedor":"BIANCO Y NERO S.R.L.","d0_30":60414.57,"d30_60":0.0,"d60_90":0.0,"d90_mas":0.0,"pendiente":60414.57,"vencida":60414.57,"vigente":0.0,"cant_facturas":1,"establecimientos":["compartido"]},{"proveedor":"RIILI PABLO (DISEÑO)","d0_30":0.0,"d30_60":0.0,"d60_90":0.0,"d90_mas":60000.0,"pendiente":60000.0,"vencida":60000.0,"vigente":0.0,"cant_facturas":1,"establecimientos":["compartido"]},{"proveedor":"MORETTI LOGISTICA S.R.L","d0_30":59754.88,"d30_60":0.0,"d60_90":0.0,"d90_mas":0.0,"pendiente":59754.88,"vencida":59754.88,"vigente":0.0,"cant_facturas":1,"establecimientos":["compartido"]}],"facturas":[{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-21","serie":"FC / 489","punto_venta":null,"su_doc":"0000-000003277","importe_pendiente":1611874.55,"plazo_dias":7,"fecha_vencimiento":"2026-09-28","vencida":true,"dias_vencida":7,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-29","serie":"C000102 / 260","punto_venta":"0001","su_doc":"0000-000003217","importe_pendiente":1547399.57,"plazo_dias":7,"fecha_vencimiento":"2026-09-05","vencida":true,"dias_vencida":30,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-26","serie":"FC / 521","punto_venta":null,"su_doc":"0000-000003308","importe_pendiente":1547399.57,"plazo_dias":7,"fecha_vencimiento":"2026-10-03","vencida":true,"dias_vencida":2,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-26","serie":"FC / 356","punto_venta":null,"su_doc":"000003072","importe_pendiente":1547399.57,"plazo_dias":7,"fecha_vencimiento":"2026-08-02","vencida":true,"dias_vencida":64,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-05","serie":"FC / 259","punto_venta":null,"su_doc":"0000-000003232","importe_pendiente":1547399.57,"plazo_dias":7,"fecha_vencimiento":"2026-09-12","vencida":true,"dias_vencida":23,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-12","serie":"FC / 315","punto_venta":null,"su_doc":"0000-000003254","importe_pendiente":1418449.6,"plazo_dias":7,"fecha_vencimiento":"2026-09-19","vencida":true,"dias_vencida":16,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-18","serie":"FC / 358","punto_venta":null,"su_doc":"000003039","importe_pendiente":1289499.64,"plazo_dias":7,"fecha_vencimiento":"2026-07-25","vencida":true,"dias_vencida":72,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-16","serie":"C000101 / 120","punto_venta":"0001","su_doc":"0000-000003166","importe_pendiente":1289499.64,"plazo_dias":7,"fecha_vencimiento":"2026-08-23","vencida":true,"dias_vencida":43,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-10","serie":"C000102 / 159","punto_venta":"0001","su_doc":"000002989","importe_pendiente":1160549.68,"plazo_dias":7,"fecha_vencimiento":"2026-07-17","vencida":true,"dias_vencida":80,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-27","serie":"C000102 / 162","punto_venta":"0001","su_doc":"000002941","importe_pendiente":1160549.68,"plazo_dias":7,"fecha_vencimiento":"2026-07-04","vencida":true,"dias_vencida":93,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-22","serie":"C000101 / 123","punto_venta":"0001","su_doc":"0000-000003189","importe_pendiente":1160549.68,"plazo_dias":7,"fecha_vencimiento":"2026-08-29","vencida":true,"dias_vencida":37,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-18","serie":"FC / 374","punto_venta":null,"su_doc":"0000-000003271","importe_pendiente":1031599.71,"plazo_dias":7,"fecha_vencimiento":"2026-09-25","vencida":true,"dias_vencida":10,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-05-23","serie":"C000201 / 137","punto_venta":"0002","su_doc":"0000-000002792","importe_pendiente":967124.73,"plazo_dias":7,"fecha_vencimiento":"2026-05-30","vencida":true,"dias_vencida":128,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-05-19","serie":"C000201 / 127","punto_venta":"0002","su_doc":"0000-0002761","importe_pendiente":915840.96,"plazo_dias":7,"fecha_vencimiento":"2026-05-26","vencida":true,"dias_vencida":132,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-05-27","serie":"C000201 / 139","punto_venta":"0002","su_doc":"0000-000002804","importe_pendiente":902649.75,"plazo_dias":7,"fecha_vencimiento":"2026-06-03","vencida":true,"dias_vencida":124,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-12","serie":"FC / 264","punto_venta":null,"su_doc":"0000-000003250","importe_pendiente":902649.75,"plazo_dias":7,"fecha_vencimiento":"2026-09-19","vencida":true,"dias_vencida":16,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-25","serie":"FC / 341","punto_venta":null,"su_doc":"0000-000003073","importe_pendiente":877176.81,"plazo_dias":7,"fecha_vencimiento":"2026-08-01","vencida":true,"dias_vencida":65,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-03","serie":"C000101 / 28","punto_venta":"0001","su_doc":"000002966","importe_pendiente":838174.77,"plazo_dias":7,"fecha_vencimiento":"2026-07-10","vencida":true,"dias_vencida":87,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-28","serie":"C000201 / 210","punto_venta":"0002","su_doc":"0000-000002942","importe_pendiente":834232.49,"plazo_dias":7,"fecha_vencimiento":"2026-07-05","vencida":true,"dias_vencida":92,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-14","serie":"C000101 / 119","punto_venta":"0001","su_doc":"0000-000003160","importe_pendiente":796174.05,"plazo_dias":7,"fecha_vencimiento":"2026-08-21","vencida":true,"dias_vencida":45,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-15","serie":"FC / 318","punto_venta":null,"su_doc":"0000-000003255","importe_pendiente":791264.54,"plazo_dias":7,"fecha_vencimiento":"2026-09-22","vencida":true,"dias_vencida":13,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-25","serie":"FC / 522","punto_venta":null,"su_doc":"0000-000003301","importe_pendiente":773699.78,"plazo_dias":7,"fecha_vencimiento":"2026-10-02","vencida":true,"dias_vencida":3,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-10","serie":"C000102 / 160","punto_venta":"0001","su_doc":"000002994","importe_pendiente":773699.78,"plazo_dias":7,"fecha_vencimiento":"2026-07-17","vencida":true,"dias_vencida":80,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-18","serie":"FC / 360","punto_venta":null,"su_doc":"000003023","importe_pendiente":773699.78,"plazo_dias":7,"fecha_vencimiento":"2026-07-25","vencida":true,"dias_vencida":72,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-19","serie":"FC / 476","punto_venta":null,"su_doc":"0000-000003272","importe_pendiente":760823.25,"plazo_dias":7,"fecha_vencimiento":"2026-09-26","vencida":true,"dias_vencida":9,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-07","serie":"C000201 / 205","punto_venta":"0002","su_doc":"0000-000002973","importe_pendiente":740960.51,"plazo_dias":7,"fecha_vencimiento":"2026-07-14","vencida":true,"dias_vencida":83,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-23","serie":"C000201 / 215","punto_venta":"0002","su_doc":"0000-000002905","importe_pendiente":721984.35,"plazo_dias":7,"fecha_vencimiento":"2026-06-30","vencida":true,"dias_vencida":97,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-05","serie":"FC / 250","punto_venta":null,"su_doc":"0000-000003233","importe_pendiente":718310.4,"plazo_dias":7,"fecha_vencimiento":"2026-09-12","vencida":true,"dias_vencida":23,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-20","serie":"FC / 336","punto_venta":null,"su_doc":"0000-000003041","importe_pendiente":709224.8,"plazo_dias":7,"fecha_vencimiento":"2026-07-27","vencida":true,"dias_vencida":70,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-12","serie":"C000201 / 200","punto_venta":"0002","su_doc":"0000-000003002","importe_pendiente":665382.11,"plazo_dias":7,"fecha_vencimiento":"2026-07-19","vencida":true,"dias_vencida":78,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-05-14","serie":"C000201 / 109","punto_venta":"0002","su_doc":"0000-000002694","importe_pendiente":644749.82,"plazo_dias":7,"fecha_vencimiento":"2026-05-21","vencida":true,"dias_vencida":137,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-18","serie":"FC / 359","punto_venta":null,"su_doc":"000003026","importe_pendiente":644749.82,"plazo_dias":7,"fecha_vencimiento":"2026-07-25","vencida":true,"dias_vencida":72,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-08","serie":"C000201 / 383","punto_venta":"0002","su_doc":"0000-000003137","importe_pendiente":644749.82,"plazo_dias":7,"fecha_vencimiento":"2026-08-15","vencida":true,"dias_vencida":51,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-14","serie":"C000201 / 222","punto_venta":"0002","su_doc":"0000-000002874","importe_pendiente":644749.82,"plazo_dias":7,"fecha_vencimiento":"2026-06-21","vencida":true,"dias_vencida":106,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-18","serie":"C000201 / 389","punto_venta":"0002","su_doc":"0000-000003170","importe_pendiente":644749.82,"plazo_dias":7,"fecha_vencimiento":"2026-08-25","vencida":true,"dias_vencida":41,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-04","serie":"FC / 258","punto_venta":null,"su_doc":"0000-000003230","importe_pendiente":644749.82,"plazo_dias":7,"fecha_vencimiento":"2026-09-11","vencida":true,"dias_vencida":24,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-05-26","serie":"C000201 / 138","punto_venta":"0002","su_doc":"0000-000002798","importe_pendiente":644749.82,"plazo_dias":7,"fecha_vencimiento":"2026-06-02","vencida":true,"dias_vencida":125,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-07","serie":"C000102 / 244","punto_venta":"0001","su_doc":"0000-000003128","importe_pendiente":644749.82,"plazo_dias":7,"fecha_vencimiento":"2026-08-14","vencida":true,"dias_vencida":52,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-17","serie":"FC / 333","punto_venta":null,"su_doc":"0000-000003022","importe_pendiente":619276.88,"plazo_dias":7,"fecha_vencimiento":"2026-07-24","vencida":true,"dias_vencida":73,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-30","serie":"FC / 329","punto_venta":null,"su_doc":"0000-000003216","importe_pendiente":618052.24,"plazo_dias":7,"fecha_vencimiento":"2026-09-06","vencida":true,"dias_vencida":29,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-03","serie":"C000201 / 376","punto_venta":"0002","su_doc":"0000-000003109","importe_pendiente":617702.34,"plazo_dias":7,"fecha_vencimiento":"2026-08-10","vencida":true,"dias_vencida":56,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-30","serie":"FC / 551","punto_venta":null,"su_doc":"0000-000003318","importe_pendiente":617503.77,"plazo_dias":7,"fecha_vencimiento":"2026-10-07","vencida":false,"dias_vencida":0,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-07","serie":"C000201 / 227","punto_venta":"0002","su_doc":"0000-000002850","importe_pendiente":590585.21,"plazo_dias":7,"fecha_vencimiento":"2026-06-14","vencida":true,"dias_vencida":113,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-28","serie":"C000102 / 259","punto_venta":"0001","su_doc":"0000-000003207","importe_pendiente":580274.99,"plazo_dias":7,"fecha_vencimiento":"2026-09-04","vencida":true,"dias_vencida":31,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-19","serie":"FC / 475","punto_venta":null,"su_doc":"0000-000003276","importe_pendiente":580274.84,"plazo_dias":7,"fecha_vencimiento":"2026-09-26","vencida":true,"dias_vencida":9,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-27","serie":"C000102 / 163","punto_venta":"0001","su_doc":"000002933","importe_pendiente":580274.84,"plazo_dias":7,"fecha_vencimiento":"2026-07-04","vencida":true,"dias_vencida":93,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-22","serie":"FC / 240","punto_venta":null,"su_doc":"0000-000003188","importe_pendiente":566441.98,"plazo_dias":7,"fecha_vencimiento":"2026-08-29","vencida":true,"dias_vencida":37,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-17","serie":"C000201 / 387","punto_venta":"0002","su_doc":"0000-000003159","importe_pendiente":555676.65,"plazo_dias":7,"fecha_vencimiento":"2026-08-24","vencida":true,"dias_vencida":42,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-07","serie":"C000201 / 382","punto_venta":"0002","su_doc":"0000-000003132","importe_pendiente":526809.9,"plazo_dias":7,"fecha_vencimiento":"2026-08-14","vencida":true,"dias_vencida":52,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-22","serie":"C000101 / 122","punto_venta":"0001","su_doc":"0000-000003183","importe_pendiente":515799.86,"plazo_dias":7,"fecha_vencimiento":"2026-08-29","vencida":true,"dias_vencida":37,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-08","serie":"C000201 / 202","punto_venta":"0002","su_doc":"0000-000002988","importe_pendiente":515799.86,"plazo_dias":7,"fecha_vencimiento":"2026-07-15","vencida":true,"dias_vencida":82,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-12","serie":"C000201 / 223","punto_venta":"0002","su_doc":"0000-000002871","importe_pendiente":515799.86,"plazo_dias":7,"fecha_vencimiento":"2026-06-19","vencida":true,"dias_vencida":108,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-31","serie":"FC / 367","punto_venta":null,"su_doc":"0000-000003105","importe_pendiente":515799.86,"plazo_dias":7,"fecha_vencimiento":"2026-08-07","vencida":true,"dias_vencida":59,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-05-14","serie":"C000201 / 115","punto_venta":"0002","su_doc":"0000-000002725","importe_pendiente":515799.86,"plazo_dias":7,"fecha_vencimiento":"2026-05-21","vencida":true,"dias_vencida":137,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-17","serie":"C000201 / 388","punto_venta":"0002","su_doc":"0000-000003165","importe_pendiente":515799.86,"plazo_dias":7,"fecha_vencimiento":"2026-08-24","vencida":true,"dias_vencida":42,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-05-14","serie":"C000201 / 114","punto_venta":"0002","su_doc":"0000-000002717","importe_pendiente":515799.86,"plazo_dias":7,"fecha_vencimiento":"2026-05-21","vencida":true,"dias_vencida":137,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-07","serie":"C000201 / 206","punto_venta":"0002","su_doc":"0000-000002965","importe_pendiente":515799.86,"plazo_dias":7,"fecha_vencimiento":"2026-07-14","vencida":true,"dias_vencida":83,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-05-14","serie":"C000201 / 110","punto_venta":"0002","su_doc":"0000-000002697","importe_pendiente":515799.86,"plazo_dias":7,"fecha_vencimiento":"2026-05-21","vencida":true,"dias_vencida":137,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-11","serie":"FC / 255","punto_venta":null,"su_doc":"0000-00003249","importe_pendiente":451324.87,"plazo_dias":7,"fecha_vencimiento":"2026-09-18","vencida":true,"dias_vencida":17,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-10","serie":"FC / 263","punto_venta":null,"su_doc":"0000-000003247","importe_pendiente":451324.87,"plazo_dias":7,"fecha_vencimiento":"2026-09-17","vencida":true,"dias_vencida":18,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-05-30","serie":"FC / 456","punto_venta":null,"su_doc":"0000-000002808","importe_pendiente":451324.87,"plazo_dias":7,"fecha_vencimiento":"2026-06-06","vencida":true,"dias_vencida":121,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-05-22","serie":"C000201 / 136","punto_venta":"0002","su_doc":"0000-000002785","importe_pendiente":451324.87,"plazo_dias":7,"fecha_vencimiento":"2026-05-29","vencida":true,"dias_vencida":129,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-05","serie":"C000201 / 228","punto_venta":"0002","su_doc":"0000-000002845","importe_pendiente":451324.87,"plazo_dias":7,"fecha_vencimiento":"2026-06-12","vencida":true,"dias_vencida":115,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-10-01","serie":"FC / 556","punto_venta":null,"su_doc":"0000-000003323","importe_pendiente":451324.87,"plazo_dias":7,"fecha_vencimiento":"2026-10-08","vencida":false,"dias_vencida":0,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-15","serie":"FC / 320","punto_venta":null,"su_doc":"0000-000003262","importe_pendiente":444384.83,"plazo_dias":7,"fecha_vencimiento":"2026-09-22","vencida":true,"dias_vencida":13,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-10","serie":"C000201 / 201","punto_venta":"0002","su_doc":"0000-00002995","importe_pendiente":409500.02,"plazo_dias":7,"fecha_vencimiento":"2026-07-17","vencida":true,"dias_vencida":80,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-21","serie":"C000201 / 392","punto_venta":"0002","su_doc":"0000-000003182","importe_pendiente":386849.89,"plazo_dias":7,"fecha_vencimiento":"2026-08-28","vencida":true,"dias_vencida":38,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-31","serie":"FC / 368","punto_venta":null,"su_doc":"0000-000003093","importe_pendiente":386849.89,"plazo_dias":7,"fecha_vencimiento":"2026-08-07","vencida":true,"dias_vencida":59,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-05-14","serie":"C000201 / 108","punto_venta":"0002","su_doc":"0000-000002685","importe_pendiente":386849.89,"plazo_dias":7,"fecha_vencimiento":"2026-05-21","vencida":true,"dias_vencida":137,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-05-30","serie":"FC / 455","punto_venta":null,"su_doc":"0000-000002822","importe_pendiente":386849.89,"plazo_dias":7,"fecha_vencimiento":"2026-06-06","vencida":true,"dias_vencida":121,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-21","serie":"FC / 357","punto_venta":null,"su_doc":"000003056","importe_pendiente":386849.89,"plazo_dias":7,"fecha_vencimiento":"2026-07-28","vencida":true,"dias_vencida":69,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-10","serie":"C000102 / 158","punto_venta":"0001","su_doc":"000002983","importe_pendiente":386849.89,"plazo_dias":7,"fecha_vencimiento":"2026-07-17","vencida":true,"dias_vencida":80,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-18","serie":"FC / 373","punto_venta":null,"su_doc":"0000-000003268","importe_pendiente":386849.89,"plazo_dias":7,"fecha_vencimiento":"2026-09-25","vencida":true,"dias_vencida":10,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-26","serie":"FC / 355","punto_venta":null,"su_doc":"000003062","importe_pendiente":386849.89,"plazo_dias":7,"fecha_vencimiento":"2026-08-02","vencida":true,"dias_vencida":64,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-19","serie":"C000201 / 218","punto_venta":"0002","su_doc":"0000-000002894","importe_pendiente":386849.89,"plazo_dias":7,"fecha_vencimiento":"2026-06-26","vencida":true,"dias_vencida":101,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-18","serie":"FC / 349","punto_venta":null,"su_doc":"0000-000003267","importe_pendiente":386849.89,"plazo_dias":7,"fecha_vencimiento":"2026-09-25","vencida":true,"dias_vencida":10,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-04","serie":"FC / 348","punto_venta":null,"su_doc":"0000-000003229","importe_pendiente":386849.89,"plazo_dias":7,"fecha_vencimiento":"2026-09-11","vencida":true,"dias_vencida":24,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-18","serie":"FC / 361","punto_venta":null,"su_doc":"000003018","importe_pendiente":386849.89,"plazo_dias":7,"fecha_vencimiento":"2026-07-25","vencida":true,"dias_vencida":72,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-24","serie":"FC / 515","punto_venta":null,"su_doc":"0000-000003298","importe_pendiente":386849.89,"plazo_dias":7,"fecha_vencimiento":"2026-10-01","vencida":true,"dias_vencida":4,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-26","serie":"C000201 / 211","punto_venta":"0002","su_doc":"0000-000002932","importe_pendiente":386849.89,"plazo_dias":7,"fecha_vencimiento":"2026-07-03","vencida":true,"dias_vencida":94,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-31","serie":"FC / 346","punto_venta":null,"su_doc":"0000-000003104","importe_pendiente":386849.89,"plazo_dias":7,"fecha_vencimiento":"2026-08-07","vencida":true,"dias_vencida":59,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-04","serie":"FC / 363","punto_venta":null,"su_doc":"000002974","importe_pendiente":376349.53,"plazo_dias":7,"fecha_vencimiento":"2026-07-11","vencida":true,"dias_vencida":86,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-21","serie":"C000102 / 168","punto_venta":"0001","su_doc":"000002906","importe_pendiente":362817.74,"plazo_dias":7,"fecha_vencimiento":"2026-06-28","vencida":true,"dias_vencida":99,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-20","serie":"FC / 335","punto_venta":null,"su_doc":"0000-000003017","importe_pendiente":341700.98,"plazo_dias":7,"fecha_vencimiento":"2026-07-27","vencida":true,"dias_vencida":70,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-31","serie":"FC / 369","punto_venta":null,"su_doc":"0000-000003082","importe_pendiente":322374.91,"plazo_dias":7,"fecha_vencimiento":"2026-08-07","vencida":true,"dias_vencida":59,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-29","serie":"FC / 536","punto_venta":null,"su_doc":"0000-000003313","importe_pendiente":322374.91,"plazo_dias":7,"fecha_vencimiento":"2026-10-06","vencida":false,"dias_vencida":0,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-23","serie":"C000102 / 166","punto_venta":"0001","su_doc":"000002916","importe_pendiente":322374.91,"plazo_dias":7,"fecha_vencimiento":"2026-06-30","vencida":true,"dias_vencida":97,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-19","serie":"C000101 / 121","punto_venta":"0001","su_doc":"0000-000003174","importe_pendiente":322374.91,"plazo_dias":7,"fecha_vencimiento":"2026-08-26","vencida":true,"dias_vencida":40,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-31","serie":"FC / 246","punto_venta":null,"su_doc":"0000-000003218","importe_pendiente":322374.91,"plazo_dias":7,"fecha_vencimiento":"2026-09-07","vencida":true,"dias_vencida":28,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-30","serie":"FC / 245","punto_venta":null,"su_doc":"0000-000003206","importe_pendiente":322374.91,"plazo_dias":7,"fecha_vencimiento":"2026-09-06","vencida":true,"dias_vencida":29,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-07","serie":"C000201 / 380","punto_venta":"0002","su_doc":"0000-000003120","importe_pendiente":322374.91,"plazo_dias":7,"fecha_vencimiento":"2026-08-14","vencida":true,"dias_vencida":52,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-22","serie":"FC / 488","punto_venta":null,"su_doc":"0000-000003286","importe_pendiente":322374.91,"plazo_dias":7,"fecha_vencimiento":"2026-09-29","vencida":true,"dias_vencida":6,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-18","serie":"FC / 372","punto_venta":null,"su_doc":"0000-000003264","importe_pendiente":322374.91,"plazo_dias":7,"fecha_vencimiento":"2026-09-25","vencida":true,"dias_vencida":10,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-22","serie":"FC / 371","punto_venta":null,"su_doc":"0000-000003179","importe_pendiente":322374.91,"plazo_dias":7,"fecha_vencimiento":"2026-08-29","vencida":true,"dias_vencida":37,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-02","serie":"FC / 257","punto_venta":null,"su_doc":"0000-000003226","importe_pendiente":322374.91,"plazo_dias":7,"fecha_vencimiento":"2026-09-09","vencida":true,"dias_vencida":26,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-01","serie":"C000201 / 208","punto_venta":"0002","su_doc":"0000-000002954","importe_pendiente":322374.91,"plazo_dias":7,"fecha_vencimiento":"2026-07-08","vencida":true,"dias_vencida":89,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-31","serie":"FC / 370","punto_venta":null,"su_doc":"0000-000003079","importe_pendiente":322374.91,"plazo_dias":7,"fecha_vencimiento":"2026-08-07","vencida":true,"dias_vencida":59,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-13","serie":"FC / 330","punto_venta":null,"su_doc":"0000-000003141","importe_pendiente":322374.91,"plazo_dias":7,"fecha_vencimiento":"2026-08-20","vencida":true,"dias_vencida":46,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-21","serie":"FC / 338","punto_venta":null,"su_doc":"0000-000003058","importe_pendiente":260862.27,"plazo_dias":7,"fecha_vencimiento":"2026-07-28","vencida":true,"dias_vencida":69,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-05-19","serie":"C000201 / 125","punto_venta":"0002","su_doc":"00000-000002748","importe_pendiente":257899.93,"plazo_dias":7,"fecha_vencimiento":"2026-05-26","vencida":true,"dias_vencida":132,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-03","serie":"C000101 / 30","punto_venta":"0001","su_doc":"000002951","importe_pendiente":257899.93,"plazo_dias":7,"fecha_vencimiento":"2026-07-10","vencida":true,"dias_vencida":87,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-27","serie":"C000102 / 165","punto_venta":"0001","su_doc":"000002921","importe_pendiente":257899.93,"plazo_dias":7,"fecha_vencimiento":"2026-07-04","vencida":true,"dias_vencida":93,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-31","serie":"FC / 345","punto_venta":null,"su_doc":"0000-000003094","importe_pendiente":257899.93,"plazo_dias":7,"fecha_vencimiento":"2026-08-07","vencida":true,"dias_vencida":59,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-02","serie":"C000201 / 232","punto_venta":"0002","su_doc":"0000-000002824","importe_pendiente":257899.93,"plazo_dias":7,"fecha_vencimiento":"2026-06-09","vencida":true,"dias_vencida":118,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-10","serie":"FC / 262","punto_venta":null,"su_doc":"0000-000003245","importe_pendiente":257899.93,"plazo_dias":7,"fecha_vencimiento":"2026-09-17","vencida":true,"dias_vencida":18,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-27","serie":"C000102 / 164","punto_venta":"0001","su_doc":"000002927","importe_pendiente":257899.93,"plazo_dias":7,"fecha_vencimiento":"2026-07-04","vencida":true,"dias_vencida":93,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-08","serie":"FC / 261","punto_venta":null,"su_doc":"0000-000003241","importe_pendiente":257899.93,"plazo_dias":7,"fecha_vencimiento":"2026-09-15","vencida":true,"dias_vencida":20,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-17","serie":"C000201 / 221","punto_venta":"0002","su_doc":"0000-000002881","importe_pendiente":257899.93,"plazo_dias":7,"fecha_vencimiento":"2026-06-24","vencida":true,"dias_vencida":103,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-26","serie":"FC / 366","punto_venta":null,"su_doc":"000003067","importe_pendiente":257899.93,"plazo_dias":7,"fecha_vencimiento":"2026-08-02","vencida":true,"dias_vencida":64,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-28","serie":"C000102 / 258","punto_venta":"0001","su_doc":"0000-000003205","importe_pendiente":257899.93,"plazo_dias":7,"fecha_vencimiento":"2026-09-04","vencida":true,"dias_vencida":31,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-26","serie":"FC / 520","punto_venta":null,"su_doc":"0000-000003307","importe_pendiente":257899.93,"plazo_dias":7,"fecha_vencimiento":"2026-10-03","vencida":true,"dias_vencida":2,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-17","serie":"FC / 334","punto_venta":null,"su_doc":"0000-000003025","importe_pendiente":257899.93,"plazo_dias":7,"fecha_vencimiento":"2026-07-24","vencida":true,"dias_vencida":73,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-26","serie":"C000101 / 125","punto_venta":"0001","su_doc":"0000-000003198","importe_pendiente":257899.93,"plazo_dias":7,"fecha_vencimiento":"2026-09-02","vencida":true,"dias_vencida":33,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-25","serie":"FC / 519","punto_venta":null,"su_doc":"0000-000003300","importe_pendiente":257899.93,"plazo_dias":7,"fecha_vencimiento":"2026-10-02","vencida":true,"dias_vencida":3,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-10-01","serie":"FC / 558","punto_venta":null,"su_doc":"0000-000003317","importe_pendiente":257899.93,"plazo_dias":7,"fecha_vencimiento":"2026-10-08","vencida":false,"dias_vencida":0,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-15","serie":"FC / 317","punto_venta":null,"su_doc":"0000-000003261","importe_pendiente":257899.93,"plazo_dias":7,"fecha_vencimiento":"2026-09-22","vencida":true,"dias_vencida":13,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-26","serie":"C000102 / 257","punto_venta":"0001","su_doc":"0000-000003196","importe_pendiente":257899.93,"plazo_dias":7,"fecha_vencimiento":"2026-09-02","vencida":true,"dias_vencida":33,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-25","serie":"FC / 518","punto_venta":null,"su_doc":"0000-000003297","importe_pendiente":257899.93,"plazo_dias":7,"fecha_vencimiento":"2026-10-02","vencida":true,"dias_vencida":3,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-25","serie":"FC / 340","punto_venta":null,"su_doc":"0000-000003066","importe_pendiente":257899.93,"plazo_dias":7,"fecha_vencimiento":"2026-08-01","vencida":true,"dias_vencida":65,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-12","serie":"C000102 / 246","punto_venta":"0001","su_doc":"0000-000003149","importe_pendiente":257899.93,"plazo_dias":7,"fecha_vencimiento":"2026-08-19","vencida":true,"dias_vencida":47,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-24","serie":"C000101 / 124","punto_venta":"0001","su_doc":"0000-000003191","importe_pendiente":257899.93,"plazo_dias":7,"fecha_vencimiento":"2026-08-31","vencida":true,"dias_vencida":35,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-21","serie":"FC / 482","punto_venta":null,"su_doc":"0000-000003284","importe_pendiente":257899.93,"plazo_dias":7,"fecha_vencimiento":"2026-09-28","vencida":true,"dias_vencida":7,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-25","serie":"FC / 241","punto_venta":null,"su_doc":"0000-000003190","importe_pendiente":257899.93,"plazo_dias":7,"fecha_vencimiento":"2026-09-01","vencida":true,"dias_vencida":34,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-04","serie":"FC / 249","punto_venta":null,"su_doc":"0000-000003228","importe_pendiente":257899.93,"plazo_dias":7,"fecha_vencimiento":"2026-09-11","vencida":true,"dias_vencida":24,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-25","serie":"C000201 / 212","punto_venta":"0002","su_doc":"0000-000002926","importe_pendiente":257899.93,"plazo_dias":7,"fecha_vencimiento":"2026-07-02","vencida":true,"dias_vencida":95,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-05-19","serie":"C000201 / 126","punto_venta":"0002","su_doc":"0000-000002756","importe_pendiente":257899.93,"plazo_dias":7,"fecha_vencimiento":"2026-05-26","vencida":true,"dias_vencida":132,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-02","serie":"C000201 / 207","punto_venta":"0002","su_doc":"0000-000002958","importe_pendiente":257899.93,"plazo_dias":7,"fecha_vencimiento":"2026-07-09","vencida":true,"dias_vencida":88,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-23","serie":"C000201 / 217","punto_venta":"0002","su_doc":"0000-000002880","importe_pendiente":235657.66,"plazo_dias":7,"fecha_vencimiento":"2026-06-30","vencida":true,"dias_vencida":97,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-24","serie":"C000201 / 390","punto_venta":"0002","su_doc":"0000-000003175","importe_pendiente":201204.32,"plazo_dias":7,"fecha_vencimiento":"2026-08-31","vencida":true,"dias_vencida":35,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-23","serie":"FC / 510","punto_venta":null,"su_doc":"0000-000003292","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-09-30","vencida":true,"dias_vencida":5,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-01","serie":"FC / 247","punto_venta":null,"su_doc":"0000-000003220","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-09-08","vencida":true,"dias_vencida":27,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-22","serie":"FC / 496","punto_venta":null,"su_doc":"0000-000003285","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-09-29","vencida":true,"dias_vencida":6,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-21","serie":"C000201 / 391","punto_venta":"0002","su_doc":"0000-000003178","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-08-28","vencida":true,"dias_vencida":38,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-10","serie":"FC / 254","punto_venta":null,"su_doc":"0000-000003246","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-09-17","vencida":true,"dias_vencida":18,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-03","serie":"C000101 / 29","punto_venta":"0001","su_doc":"000002959","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-07-10","vencida":true,"dias_vencida":87,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-31","serie":"FC / 344","punto_venta":null,"su_doc":"0000-000003087","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-08-07","vencida":true,"dias_vencida":59,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-18","serie":"C000102 / 256","punto_venta":"0001","su_doc":"0000-000003171","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-08-25","vencida":true,"dias_vencida":41,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-05-22","serie":"C000201 / 135","punto_venta":"0002","su_doc":"0000-000002780","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-05-29","vencida":true,"dias_vencida":129,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-09","serie":"FC / 253","punto_venta":null,"su_doc":"0000-000003244","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-09-16","vencida":true,"dias_vencida":19,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-15","serie":"FC / 319","punto_venta":null,"su_doc":"0000-000003257","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-09-22","vencida":true,"dias_vencida":13,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-03","serie":"C000201 / 230","punto_venta":"0002","su_doc":"0000-000002837","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-06-10","vencida":true,"dias_vencida":117,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-07","serie":"C000201 / 381","punto_venta":"0002","su_doc":"0000-000003125","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-08-14","vencida":true,"dias_vencida":52,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-27","serie":"FC / 244","punto_venta":null,"su_doc":"0000-000003204","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-09-03","vencida":true,"dias_vencida":32,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-06","serie":"C000102 / 161","punto_venta":"0001","su_doc":"000002978","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-07-13","vencida":true,"dias_vencida":84,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-31","serie":"FC / 342","punto_venta":null,"su_doc":"0000-000003078","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-08-07","vencida":true,"dias_vencida":59,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-18","serie":"C000201 / 220","punto_venta":"0002","su_doc":"0000-000002889","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-06-25","vencida":true,"dias_vencida":102,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-05","serie":"C000201 / 229","punto_venta":"0002","su_doc":"000-000002841","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-06-12","vencida":true,"dias_vencida":115,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-08","serie":"FC / 251","punto_venta":null,"su_doc":"0000-000003235","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-09-15","vencida":true,"dias_vencida":20,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-23","serie":"C000201 / 214","punto_venta":"0002","su_doc":"0000-000002914","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-06-30","vencida":true,"dias_vencida":97,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-18","serie":"C000201 / 219","punto_venta":"0002","su_doc":"0000-000002885","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-06-25","vencida":true,"dias_vencida":102,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-05-14","serie":"C000201 / 113","punto_venta":"0002","su_doc":"0000-000002710","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-05-21","vencida":true,"dias_vencida":137,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-30","serie":"C000201 / 209","punto_venta":"0002","su_doc":"0000-000002950","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-07-07","vencida":true,"dias_vencida":90,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-14","serie":"FC / 362","punto_venta":null,"su_doc":"000003014","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-07-21","vencida":true,"dias_vencida":76,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-13","serie":"C000201 / 386","punto_venta":"0002","su_doc":"0000-000003155","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-08-20","vencida":true,"dias_vencida":46,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-05-14","serie":"C000201 / 112","punto_venta":"0002","su_doc":"0000-000002705","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-05-21","vencida":true,"dias_vencida":137,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-24","serie":"FC / 516","punto_venta":null,"su_doc":"0000-000003293","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-10-01","vencida":true,"dias_vencida":4,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-07","serie":"C000201 / 204","punto_venta":"0002","su_doc":"0000-000002977","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-07-14","vencida":true,"dias_vencida":83,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-10","serie":"C000201 / 225","punto_venta":"0002","su_doc":"0000-00000263","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-06-17","vencida":true,"dias_vencida":110,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-13","serie":"C000201 / 385","punto_venta":"0002","su_doc":"0000-000003148","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-08-20","vencida":true,"dias_vencida":46,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-02","serie":"FC / 256","punto_venta":null,"su_doc":"0000-000003221","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-09-09","vencida":true,"dias_vencida":26,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-07","serie":"C000201 / 203","punto_venta":"0002","su_doc":"0000-000002982","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-07-14","vencida":true,"dias_vencida":83,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-12","serie":"C000201 / 224","punto_venta":"0002","su_doc":"0000-000002867","importe_pendiente":193424.95,"plazo_dias":7,"fecha_vencimiento":"2026-06-19","vencida":true,"dias_vencida":108,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-13","serie":"C000201 / 384","punto_venta":"0002","su_doc":"0000-000003143","importe_pendiente":128949.96,"plazo_dias":7,"fecha_vencimiento":"2026-08-20","vencida":true,"dias_vencida":46,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-20","serie":"FC / 337","punto_venta":null,"su_doc":"0000-000003049","importe_pendiente":128949.96,"plazo_dias":7,"fecha_vencimiento":"2026-07-27","vencida":true,"dias_vencida":70,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-05-14","serie":"C000201 / 119","punto_venta":"0002","su_doc":"0000-000002740","importe_pendiente":128949.96,"plazo_dias":7,"fecha_vencimiento":"2026-05-21","vencida":true,"dias_vencida":137,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-02","serie":"C000201 / 231","punto_venta":"0002","su_doc":"0000-000002830","importe_pendiente":128949.96,"plazo_dias":7,"fecha_vencimiento":"2026-06-09","vencida":true,"dias_vencida":118,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-22","serie":"FC / 495","punto_venta":null,"su_doc":"0000-000003283","importe_pendiente":128949.96,"plazo_dias":7,"fecha_vencimiento":"2026-09-29","vencida":true,"dias_vencida":6,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-05-14","serie":"C000201 / 116","punto_venta":"0002","su_doc":"0000-000002734","importe_pendiente":128949.96,"plazo_dias":7,"fecha_vencimiento":"2026-05-21","vencida":true,"dias_vencida":137,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-23","serie":"C000201 / 216","punto_venta":"0002","su_doc":"0000-000002915","importe_pendiente":128949.96,"plazo_dias":7,"fecha_vencimiento":"2026-06-30","vencida":true,"dias_vencida":97,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-31","serie":"FC / 343","punto_venta":null,"su_doc":"0000-000003081","importe_pendiente":128949.96,"plazo_dias":7,"fecha_vencimiento":"2026-08-07","vencida":true,"dias_vencida":59,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-05-20","serie":"C000201 / 134","punto_venta":"0002","su_doc":"0000-000002775","importe_pendiente":128949.96,"plazo_dias":7,"fecha_vencimiento":"2026-05-27","vencida":true,"dias_vencida":131,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-08","serie":"FC / 252","punto_venta":null,"su_doc":"0000-000003240","importe_pendiente":128949.96,"plazo_dias":7,"fecha_vencimiento":"2026-09-15","vencida":true,"dias_vencida":20,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-07","serie":"FC / 260","punto_venta":null,"su_doc":"0000-000003236","importe_pendiente":128949.96,"plazo_dias":7,"fecha_vencimiento":"2026-09-14","vencida":true,"dias_vencida":21,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-27","serie":"FC / 243","punto_venta":null,"su_doc":"0000-000003197","importe_pendiente":128949.96,"plazo_dias":7,"fecha_vencimiento":"2026-09-03","vencida":true,"dias_vencida":32,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-05-19","serie":"C000201 / 133","punto_venta":"0002","su_doc":"0000-000002771","importe_pendiente":128949.96,"plazo_dias":7,"fecha_vencimiento":"2026-05-26","vencida":true,"dias_vencida":132,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-04","serie":"C000201 / 379","punto_venta":"0002","su_doc":"0000-000003117","importe_pendiente":128949.96,"plazo_dias":7,"fecha_vencimiento":"2026-08-11","vencida":true,"dias_vencida":55,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-25","serie":"FC / 242","punto_venta":null,"su_doc":"0000-000003195","importe_pendiente":128949.96,"plazo_dias":7,"fecha_vencimiento":"2026-09-01","vencida":true,"dias_vencida":34,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-05-19","serie":"C000201 / 132","punto_venta":"0002","su_doc":"0000-00000269","importe_pendiente":128949.96,"plazo_dias":7,"fecha_vencimiento":"2026-05-26","vencida":true,"dias_vencida":132,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-14","serie":"FC / 316","punto_venta":null,"su_doc":"0000-000003258","importe_pendiente":128949.96,"plazo_dias":7,"fecha_vencimiento":"2026-09-21","vencida":true,"dias_vencida":14,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-15","serie":"FC / 332","punto_venta":null,"su_doc":"0000-000003013","importe_pendiente":128949.96,"plazo_dias":7,"fecha_vencimiento":"2026-07-22","vencida":true,"dias_vencida":75,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-24","serie":"C000201 / 213","punto_venta":"0002","su_doc":"0000-00002920","importe_pendiente":128949.96,"plazo_dias":7,"fecha_vencimiento":"2026-07-01","vencida":true,"dias_vencida":96,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-03","serie":"C000201 / 378","punto_venta":"0002","su_doc":"0000-000003112","importe_pendiente":128949.96,"plazo_dias":7,"fecha_vencimiento":"2026-08-10","vencida":true,"dias_vencida":56,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-16","serie":"FC / 331","punto_venta":null,"su_doc":"0000-000003008","importe_pendiente":128949.96,"plazo_dias":7,"fecha_vencimiento":"2026-07-23","vencida":true,"dias_vencida":74,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-07-25","serie":"FC / 339","punto_venta":null,"su_doc":"0000-000003061","importe_pendiente":128949.96,"plazo_dias":7,"fecha_vencimiento":"2026-08-01","vencida":true,"dias_vencida":65,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-11","serie":"C000102 / 245","punto_venta":"0001","su_doc":"0000-000003144","importe_pendiente":128949.96,"plazo_dias":7,"fecha_vencimiento":"2026-08-18","vencida":true,"dias_vencida":48,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-08-03","serie":"C000201 / 377","punto_venta":"0002","su_doc":"0000-000003111","importe_pendiente":128949.96,"plazo_dias":7,"fecha_vencimiento":"2026-08-10","vencida":true,"dias_vencida":56,"establecimiento":"ciudad"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-29","serie":"FC / 540","punto_venta":null,"su_doc":"0000-000003312","importe_pendiente":128949.96,"plazo_dias":7,"fecha_vencimiento":"2026-10-06","vencida":false,"dias_vencida":0,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-09-02","serie":"FC / 248","punto_venta":null,"su_doc":"0000-000003225","importe_pendiente":128949.96,"plazo_dias":7,"fecha_vencimiento":"2026-09-09","vencida":true,"dias_vencida":26,"establecimiento":"compartido"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-06-23","serie":"C000102 / 167","punto_venta":"0001","su_doc":"000002911","importe_pendiente":128949.96,"plazo_dias":7,"fecha_vencimiento":"2026-06-30","vencida":true,"dias_vencida":97,"establecimiento":"la_puntilla"},{"proveedor":"ORIGEN SOCIEDAD ANONIMA","fecha":"2026-05-14","serie":"C000201 / 107","punto_venta":"0002","su_doc":"0000-000002676","importe_pendiente":62606.95,"plazo_dias":7,"fecha_vencimiento":"2026-05-21","vencida":true,"dias_vencida":137,"establecimiento":"ciudad"},{"proveedor":"BBVA Cheques (Destino Joven)","fecha":"2026-04-28","serie":"FC / 184","punto_venta":null,"su_doc":"CHEQUES CARNICERIA","importe_pendiente":30400000.0,"plazo_dias":7,"fecha_vencimiento":"2026-05-05","vencida":true,"dias_vencida":153,"establecimiento":"ciudad"},{"proveedor":"L.G. OESTE CONGELADOS S.A.S.","fecha":"2026-09-22","serie":"FC / 483","punto_venta":null,"su_doc":"0003-00088368","importe_pendiente":2201388.01,"plazo_dias":7,"fecha_vencimiento":"2026-09-29","vencida":true,"dias_vencida":6,"establecimiento":"compartido"},{"proveedor":"L.G. OESTE CONGELADOS S.A.S.","fecha":"2026-09-29","serie":"FC / 537","punto_venta":null,"su_doc":"0003-00088792","importe_pendiente":1912989.83,"plazo_dias":7,"fecha_vencimiento":"2026-10-06","vencida":false,"dias_vencida":0,"establecimiento":"compartido"},{"proveedor":"L.G. OESTE CONGELADOS S.A.S.","fecha":"2026-09-15","serie":"FC / 308","punto_venta":null,"su_doc":"0003-00087866","importe_pendiente":1254296.33,"plazo_dias":7,"fecha_vencimiento":"2026-09-22","vencida":true,"dias_vencida":13,"establecimiento":"compartido"},{"proveedor":"L.G. OESTE CONGELADOS S.A.S.","fecha":"2026-09-08","serie":"FC / 306","punto_venta":null,"su_doc":"0003-00087435","importe_pendiente":1180613.2,"plazo_dias":7,"fecha_vencimiento":"2026-09-15","vencida":true,"dias_vencida":20,"establecimiento":"compartido"},{"proveedor":"L.G. OESTE CONGELADOS S.A.S.","fecha":"2026-09-19","serie":"FC / 473","punto_venta":null,"su_doc":"0003-00088132","importe_pendiente":1163973.85,"plazo_dias":7,"fecha_vencimiento":"2026-09-26","vencida":true,"dias_vencida":9,"establecimiento":"compartido"},{"proveedor":"L.G. OESTE CONGELADOS S.A.S.","fecha":"2026-09-30","serie":"FC / 550","punto_venta":null,"su_doc":"0003-000088763","importe_pendiente":1009688.75,"plazo_dias":7,"fecha_vencimiento":"2026-10-07","vencida":false,"dias_vencida":0,"establecimiento":"compartido"},{"proveedor":"L.G. OESTE CONGELADOS S.A.S.","fecha":"2026-09-25","serie":"FC / 526","punto_venta":null,"su_doc":"0003-00088649","importe_pendiente":997690.96,"plazo_dias":7,"fecha_vencimiento":"2026-10-02","vencida":true,"dias_vencida":3,"establecimiento":"compartido"},{"proveedor":"L.G. OESTE CONGELADOS S.A.S.","fecha":"2026-09-11","serie":"FC / 307","punto_venta":null,"su_doc":"0003-00087696","importe_pendiente":814048.61,"plazo_dias":7,"fecha_vencimiento":"2026-09-18","vencida":true,"dias_vencida":17,"establecimiento":"compartido"},{"proveedor":"L.G. OESTE CONGELADOS S.A.S.","fecha":"2026-09-30","serie":"FC / 548","punto_venta":null,"su_doc":"0003-00088622","importe_pendiente":747982.24,"plazo_dias":7,"fecha_vencimiento":"2026-10-07","vencida":false,"dias_vencida":0,"establecimiento":"compartido"},{"proveedor":"L.G. OESTE CONGELADOS S.A.S.","fecha":"2026-09-23","serie":"FC / 508","punto_venta":null,"su_doc":"0003-00088325","importe_pendiente":601515.74,"plazo_dias":7,"fecha_vencimiento":"2026-09-30","vencida":true,"dias_vencida":5,"establecimiento":"compartido"},{"proveedor":"L.G. OESTE CONGELADOS S.A.S.","fecha":"2026-09-23","serie":"FC / 509","punto_venta":null,"su_doc":"0003-000088469","importe_pendiente":245520.04,"plazo_dias":7,"fecha_vencimiento":"2026-09-30","vencida":true,"dias_vencida":5,"establecimiento":"compartido"},{"proveedor":"L.G. OESTE CONGELADOS S.A.S.","fecha":"2026-09-30","serie":"FC / 549","punto_venta":null,"su_doc":"0003-00088689","importe_pendiente":134689.14,"plazo_dias":7,"fecha_vencimiento":"2026-10-07","vencida":false,"dias_vencida":0,"establecimiento":"compartido"},{"proveedor":"GREAT BREAD SAS","fecha":"2026-09-25","serie":"FC / 527","punto_venta":null,"su_doc":"0004-00001611","importe_pendiente":898440.39,"plazo_dias":7,"fecha_vencimiento":"2026-10-02","vencida":true,"dias_vencida":3,"establecimiento":"compartido"},{"proveedor":"GREAT BREAD SAS","fecha":"2026-08-21","serie":"FC / 326","punto_venta":null,"su_doc":"00001445","importe_pendiente":409319.51,"plazo_dias":7,"fecha_vencimiento":"2026-08-28","vencida":true,"dias_vencida":38,"establecimiento":"compartido"},{"proveedor":"GREAT BREAD SAS","fecha":"2026-09-19","serie":"FC / 471","punto_venta":null,"su_doc":"00001583","importe_pendiente":392999.1,"plazo_dias":7,"fecha_vencimiento":"2026-09-26","vencida":true,"dias_vencida":9,"establecimiento":"compartido"},{"proveedor":"GREAT BREAD SAS","fecha":"2026-09-21","serie":"FC / 485","punto_venta":null,"su_doc":"0004-00001587","importe_pendiente":276359.37,"plazo_dias":7,"fecha_vencimiento":"2026-09-28","vencida":true,"dias_vencida":7,"establecimiento":"compartido"},{"proveedor":"GREAT BREAD SAS","fecha":"2026-08-27","serie":"C000201 / 352","punto_venta":"0002","su_doc":"00001479","importe_pendiente":245639.66,"plazo_dias":7,"fecha_vencimiento":"2026-09-03","vencida":true,"dias_vencida":32,"establecimiento":"ciudad"},{"proveedor":"GREAT BREAD SAS","fecha":"2026-10-01","serie":"FC / 557","punto_venta":null,"su_doc":"0004-00001629","importe_pendiente":237480.1,"plazo_dias":7,"fecha_vencimiento":"2026-10-08","vencida":false,"dias_vencida":0,"establecimiento":"compartido"},{"proveedor":"GREAT BREAD SAS","fecha":"2026-09-10","serie":"FC / 299","punto_venta":null,"su_doc":"00001534","importe_pendiente":237479.46,"plazo_dias":7,"fecha_vencimiento":"2026-09-17","vencida":true,"dias_vencida":18,"establecimiento":"compartido"},{"proveedor":"GREAT BREAD SAS","fecha":"2026-09-22","serie":"FC / 491","punto_venta":null,"su_doc":"00001586","importe_pendiente":237479.46,"plazo_dias":7,"fecha_vencimiento":"2026-09-29","vencida":true,"dias_vencida":6,"establecimiento":"compartido"},{"proveedor":"GREAT BREAD SAS","fecha":"2026-09-05","serie":"FC / 297","punto_venta":null,"su_doc":"00001515","importe_pendiente":237479.46,"plazo_dias":7,"fecha_vencimiento":"2026-09-12","vencida":true,"dias_vencida":23,"establecimiento":"compartido"},{"proveedor":"GREAT BREAD SAS","fecha":"2026-09-18","serie":"FC / 464","punto_venta":null,"su_doc":"00001566","importe_pendiente":237479.46,"plazo_dias":7,"fecha_vencimiento":"2026-09-25","vencida":true,"dias_vencida":10,"establecimiento":"compartido"},{"proveedor":"GREAT BREAD SAS","fecha":"2026-09-26","serie":"FC / 524","punto_venta":null,"su_doc":"00001610","importe_pendiente":237479.46,"plazo_dias":7,"fecha_vencimiento":"2026-10-03","vencida":true,"dias_vencida":2,"establecimiento":"compartido"},{"proveedor":"GREAT BREAD SAS","fecha":"2026-09-15","serie":"FC / 301","punto_venta":null,"su_doc":"00001553","importe_pendiente":237479.46,"plazo_dias":7,"fecha_vencimiento":"2026-09-22","vencida":true,"dias_vencida":13,"establecimiento":"compartido"},{"proveedor":"GREAT BREAD SAS","fecha":"2026-08-17","serie":"C000201 / 348","punto_venta":"0002","su_doc":"00001437","importe_pendiente":206759.75,"plazo_dias":7,"fecha_vencimiento":"2026-08-24","vencida":true,"dias_vencida":42,"establecimiento":"ciudad"},{"proveedor":"GREAT BREAD SAS","fecha":"2026-08-17","serie":"C000201 / 347","punto_venta":"0002","su_doc":"00001427","importe_pendiente":206759.75,"plazo_dias":7,"fecha_vencimiento":"2026-08-24","vencida":true,"dias_vencida":42,"establecimiento":"ciudad"},{"proveedor":"GREAT BREAD SAS","fecha":"2026-09-15","serie":"FC / 300","punto_venta":null,"su_doc":"00001540","importe_pendiente":198599.55,"plazo_dias":7,"fecha_vencimiento":"2026-09-22","vencida":true,"dias_vencida":13,"establecimiento":"compartido"},{"proveedor":"GREAT BREAD SAS","fecha":"2026-09-22","serie":"FC / 492","punto_venta":null,"su_doc":"00001523","importe_pendiente":198599.55,"plazo_dias":7,"fecha_vencimiento":"2026-09-29","vencida":true,"dias_vencida":6,"establecimiento":"compartido"},{"proveedor":"GREAT BREAD SAS","fecha":"2026-09-08","serie":"FC / 298","punto_venta":null,"su_doc":"00001528","importe_pendiente":198599.55,"plazo_dias":7,"fecha_vencimiento":"2026-09-15","vencida":true,"dias_vencida":20,"establecimiento":"compartido"},{"proveedor":"GREAT BREAD SAS","fecha":"2026-08-13","serie":"C000201 / 346","punto_venta":"0002","su_doc":"00001417","importe_pendiente":198599.55,"plazo_dias":7,"fecha_vencimiento":"2026-08-20","vencida":true,"dias_vencida":46,"establecimiento":"ciudad"},{"proveedor":"GREAT BREAD SAS","fecha":"2026-09-04","serie":"FC / 296","punto_venta":null,"su_doc":"00001499","importe_pendiente":198599.55,"plazo_dias":7,"fecha_vencimiento":"2026-09-11","vencida":true,"dias_vencida":24,"establecimiento":"compartido"},{"proveedor":"GREAT BREAD SAS","fecha":"2026-09-28","serie":"FC / 534","punto_venta":null,"su_doc":"00001620","importe_pendiente":198599.55,"plazo_dias":7,"fecha_vencimiento":"2026-10-05","vencida":false,"dias_vencida":0,"establecimiento":"compartido"},{"proveedor":"GREAT BREAD SAS","fecha":"2026-08-24","serie":"C000201 / 350","punto_venta":"0002","su_doc":"00001468","importe_pendiente":198599.47,"plazo_dias":7,"fecha_vencimiento":"2026-08-31","vencida":true,"dias_vencida":35,"establecimiento":"ciudad"},{"proveedor":"GREAT BREAD SAS","fecha":"2026-08-25","serie":"C000201 / 351","punto_venta":"0002","su_doc":"00001471","importe_pendiente":167880.0,"plazo_dias":7,"fecha_vencimiento":"2026-09-01","vencida":true,"dias_vencida":34,"establecimiento":"ciudad"},{"proveedor":"GREAT BREAD SAS","fecha":"2026-09-30","serie":"FC / 552","punto_venta":null,"su_doc":"00001628","importe_pendiente":159719.63,"plazo_dias":7,"fecha_vencimiento":"2026-10-07","vencida":false,"dias_vencida":0,"establecimiento":"compartido"},{"proveedor":"GREAT BREAD SAS","fecha":"2026-08-30","serie":"C000201 / 353","punto_venta":"0002","su_doc":"00001491","importe_pendiente":159719.63,"plazo_dias":7,"fecha_vencimiento":"2026-09-06","vencida":true,"dias_vencida":29,"establecimiento":"ciudad"},{"proveedor":"GREAT BREAD SAS","fecha":"2026-08-21","serie":"C000201 / 349","punto_venta":"0002","su_doc":"00001455","importe_pendiente":159719.55,"plazo_dias":7,"fecha_vencimiento":"2026-08-28","vencida":true,"dias_vencida":38,"establecimiento":"ciudad"},{"proveedor":"GREAT BREAD SAS","fecha":"2026-09-23","serie":"FC / 511","punto_venta":null,"su_doc":"00001593","importe_pendiente":120839.72,"plazo_dias":7,"fecha_vencimiento":"2026-09-30","vencida":true,"dias_vencida":5,"establecimiento":"compartido"},{"proveedor":"GREAT BREAD SAS","fecha":"2026-09-24","serie":"FC / 517","punto_venta":null,"su_doc":"0004-00001595","importe_pendiente":120839.72,"plazo_dias":7,"fecha_vencimiento":"2026-10-01","vencida":true,"dias_vencida":4,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-08-10","serie":"FC / 409","punto_venta":null,"su_doc":"101-141","importe_pendiente":222640.02,"plazo_dias":7,"fecha_vencimiento":"2026-08-17","vencida":true,"dias_vencida":49,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-09-29","serie":"FC / 531","punto_venta":null,"su_doc":"0101-00000219","importe_pendiente":196625.0,"plazo_dias":7,"fecha_vencimiento":"2026-10-06","vencida":false,"dias_vencida":0,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-08-18","serie":"FC / 411","punto_venta":null,"su_doc":"102-150","importe_pendiente":174240.0,"plazo_dias":7,"fecha_vencimiento":"2026-08-25","vencida":true,"dias_vencida":41,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-09-26","serie":"FC / 529","punto_venta":null,"su_doc":"0102-00000216","importe_pendiente":170489.0,"plazo_dias":7,"fecha_vencimiento":"2026-10-03","vencida":true,"dias_vencida":2,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-09-19","serie":"FC / 477","punto_venta":null,"su_doc":"000201-556","importe_pendiente":167938.36,"plazo_dias":7,"fecha_vencimiento":"2026-09-26","vencida":true,"dias_vencida":9,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-09-14","serie":"FC / 419","punto_venta":null,"su_doc":"0102-00000199","importe_pendiente":166375.0,"plazo_dias":7,"fecha_vencimiento":"2026-09-21","vencida":true,"dias_vencida":14,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-09-17","serie":"FC / 420","punto_venta":null,"su_doc":"0102-00000206","importe_pendiente":164559.87,"plazo_dias":7,"fecha_vencimiento":"2026-09-24","vencida":true,"dias_vencida":11,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-09-23","serie":"FC / 501","punto_venta":null,"su_doc":"000201-568","importe_pendiente":140150.05,"plazo_dias":7,"fecha_vencimiento":"2026-09-30","vencida":true,"dias_vencida":5,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-09-26","serie":"FC / 525","punto_venta":null,"su_doc":"000201-582","importe_pendiente":134080.02,"plazo_dias":7,"fecha_vencimiento":"2026-10-03","vencida":true,"dias_vencida":2,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-08-31","serie":"FC / 415","punto_venta":null,"su_doc":"101-177","importe_pendiente":129712.0,"plazo_dias":7,"fecha_vencimiento":"2026-09-07","vencida":true,"dias_vencida":28,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-09-16","serie":"FC / 453","punto_venta":null,"su_doc":"000201-535","importe_pendiente":122899.98,"plazo_dias":7,"fecha_vencimiento":"2026-09-23","vencida":true,"dias_vencida":12,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-07-20","serie":"FC / 438","punto_venta":null,"su_doc":"201-343","importe_pendiente":121950.01,"plazo_dias":7,"fecha_vencimiento":"2026-07-27","vencida":true,"dias_vencida":70,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-07-17","serie":"FC / 437","punto_venta":null,"su_doc":"201-335","importe_pendiente":116649.86,"plazo_dias":7,"fecha_vencimiento":"2026-07-24","vencida":true,"dias_vencida":73,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-09-09","serie":"FC / 417","punto_venta":null,"su_doc":"0101-00000182","importe_pendiente":115555.0,"plazo_dias":7,"fecha_vencimiento":"2026-09-16","vencida":true,"dias_vencida":19,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-08-19","serie":"FC / 445","punto_venta":null,"su_doc":"000201-439","importe_pendiente":113799.99,"plazo_dias":7,"fecha_vencimiento":"2026-08-26","vencida":true,"dias_vencida":40,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-08-04","serie":"FC / 407","punto_venta":null,"su_doc":"101-128","importe_pendiente":113740.0,"plazo_dias":7,"fecha_vencimiento":"2026-08-11","vencida":true,"dias_vencida":55,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-09-11","serie":"FC / 418","punto_venta":null,"su_doc":"0102-00000196","importe_pendiente":113135.0,"plazo_dias":7,"fecha_vencimiento":"2026-09-18","vencida":true,"dias_vencida":17,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-08-22","serie":"FC / 412","punto_venta":null,"su_doc":"102-153","importe_pendiente":110110.0,"plazo_dias":7,"fecha_vencimiento":"2026-08-29","vencida":true,"dias_vencida":37,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-08-31","serie":"FC / 414","punto_venta":null,"su_doc":"0000-00000176","importe_pendiente":109263.0,"plazo_dias":7,"fecha_vencimiento":"2026-09-07","vencida":true,"dias_vencida":28,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-08-01","serie":"FC / 403","punto_venta":null,"su_doc":"101-103","importe_pendiente":107000.05,"plazo_dias":7,"fecha_vencimiento":"2026-08-08","vencida":true,"dias_vencida":58,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-09-05","serie":"FC / 450","punto_venta":null,"su_doc":"000201-500","importe_pendiente":103500.0,"plazo_dias":7,"fecha_vencimiento":"2026-09-12","vencida":true,"dias_vencida":23,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-08-01","serie":"FC / 440","punto_venta":null,"su_doc":"000201-381","importe_pendiente":103350.02,"plazo_dias":7,"fecha_vencimiento":"2026-08-08","vencida":true,"dias_vencida":58,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-08-14","serie":"FC / 444","punto_venta":null,"su_doc":"000201-430","importe_pendiente":101649.98,"plazo_dias":7,"fecha_vencimiento":"2026-08-21","vencida":true,"dias_vencida":45,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-08-31","serie":"FC / 449","punto_venta":null,"su_doc":"000201-483","importe_pendiente":100799.98,"plazo_dias":7,"fecha_vencimiento":"2026-09-07","vencida":true,"dias_vencida":28,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-08-26","serie":"FC / 447","punto_venta":null,"su_doc":"000201-463","importe_pendiente":100399.99,"plazo_dias":7,"fecha_vencimiento":"2026-09-02","vencida":true,"dias_vencida":33,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-08-06","serie":"FC / 408","punto_venta":null,"su_doc":"101-136","importe_pendiente":99220.0,"plazo_dias":7,"fecha_vencimiento":"2026-08-13","vencida":true,"dias_vencida":53,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-10-02","serie":"FC / 553","punto_venta":null,"su_doc":"000201-604","importe_pendiente":98600.01,"plazo_dias":7,"fecha_vencimiento":"2026-10-09","vencida":false,"dias_vencida":0,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-08-04","serie":"FC / 441","punto_venta":null,"su_doc":"000201-388","importe_pendiente":98599.98,"plazo_dias":7,"fecha_vencimiento":"2026-08-11","vencida":true,"dias_vencida":55,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-09-23","serie":"FC / 507","punto_venta":null,"su_doc":"0102-00000212","importe_pendiente":97405.0,"plazo_dias":7,"fecha_vencimiento":"2026-09-30","vencida":true,"dias_vencida":5,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-09-09","serie":"FC / 451","punto_venta":null,"su_doc":"000201-508","importe_pendiente":95700.01,"plazo_dias":7,"fecha_vencimiento":"2026-09-16","vencida":true,"dias_vencida":19,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-09-12","serie":"FC / 452","punto_venta":null,"su_doc":"000201-529","importe_pendiente":95200.0,"plazo_dias":7,"fecha_vencimiento":"2026-09-19","vencida":true,"dias_vencida":16,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-09-08","serie":"FC / 416","punto_venta":null,"su_doc":"0101-00000181","importe_pendiente":93170.0,"plazo_dias":7,"fecha_vencimiento":"2026-09-15","vencida":true,"dias_vencida":20,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-05-22","serie":"FC / 421","punto_venta":null,"su_doc":"201-163","importe_pendiente":92399.91,"plazo_dias":7,"fecha_vencimiento":"2026-05-29","vencida":true,"dias_vencida":129,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-07-24","serie":"FC / 439","punto_venta":null,"su_doc":"201-359","importe_pendiente":91000.01,"plazo_dias":7,"fecha_vencimiento":"2026-07-31","vencida":true,"dias_vencida":66,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-08-26","serie":"FC / 413","punto_venta":null,"su_doc":"101-174","importe_pendiente":90750.0,"plazo_dias":7,"fecha_vencimiento":"2026-09-02","vencida":true,"dias_vencida":33,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-08-10","serie":"FC / 443","punto_venta":null,"su_doc":"000201-418","importe_pendiente":88349.99,"plazo_dias":7,"fecha_vencimiento":"2026-08-17","vencida":true,"dias_vencida":49,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-06-20","serie":"FC / 429","punto_venta":null,"su_doc":"201-251","importe_pendiente":87800.03,"plazo_dias":7,"fecha_vencimiento":"2026-06-27","vencida":true,"dias_vencida":100,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-06-29","serie":"FC / 431","punto_venta":null,"su_doc":"201-276","importe_pendiente":84399.98,"plazo_dias":7,"fecha_vencimiento":"2026-07-06","vencida":true,"dias_vencida":91,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-08-08","serie":"FC / 442","punto_venta":null,"su_doc":"000201-405","importe_pendiente":83049.98,"plazo_dias":7,"fecha_vencimiento":"2026-08-15","vencida":true,"dias_vencida":51,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-07-21","serie":"FC / 400","punto_venta":null,"su_doc":"00047","importe_pendiente":77499.92,"plazo_dias":7,"fecha_vencimiento":"2026-07-28","vencida":true,"dias_vencida":69,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-09-30","serie":"FC / 543","punto_venta":null,"su_doc":"000201-596","importe_pendiente":74400.01,"plazo_dias":7,"fecha_vencimiento":"2026-10-07","vencida":false,"dias_vencida":0,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-08-28","serie":"FC / 448","punto_venta":null,"su_doc":"000201-475","importe_pendiente":74150.01,"plazo_dias":7,"fecha_vencimiento":"2026-09-04","vencida":true,"dias_vencida":31,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-05-27","serie":"FC / 422","punto_venta":null,"su_doc":"201-174","importe_pendiente":73500.05,"plazo_dias":7,"fecha_vencimiento":"2026-06-03","vencida":true,"dias_vencida":124,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-08-01","serie":"FC / 404","punto_venta":null,"su_doc":"101-104","importe_pendiente":73500.03,"plazo_dias":7,"fecha_vencimiento":"2026-08-08","vencida":true,"dias_vencida":58,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-06-24","serie":"FC / 430","punto_venta":null,"su_doc":"201-258","importe_pendiente":73500.01,"plazo_dias":7,"fecha_vencimiento":"2026-07-01","vencida":true,"dias_vencida":96,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-06-13","serie":"FC / 427","punto_venta":null,"su_doc":"201-230","importe_pendiente":72600.0,"plazo_dias":7,"fecha_vencimiento":"2026-06-20","vencida":true,"dias_vencida":107,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-08-03","serie":"FC / 406","punto_venta":null,"su_doc":"101-120","importe_pendiente":66800.0,"plazo_dias":7,"fecha_vencimiento":"2026-08-10","vencida":true,"dias_vencida":56,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-07-04","serie":"FC / 433","punto_venta":null,"su_doc":"201-295","importe_pendiente":64999.97,"plazo_dias":7,"fecha_vencimiento":"2026-07-11","vencida":true,"dias_vencida":86,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-07-11","serie":"FC / 435","punto_venta":null,"su_doc":"201-318","importe_pendiente":58100.01,"plazo_dias":7,"fecha_vencimiento":"2026-07-18","vencida":true,"dias_vencida":79,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-08-22","serie":"FC / 446","punto_venta":null,"su_doc":"000201-453","importe_pendiente":56400.01,"plazo_dias":7,"fecha_vencimiento":"2026-08-29","vencida":true,"dias_vencida":37,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-07-09","serie":"FC / 434","punto_venta":null,"su_doc":"201-304","importe_pendiente":51300.02,"plazo_dias":7,"fecha_vencimiento":"2026-07-16","vencida":true,"dias_vencida":81,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-07-15","serie":"FC / 436","punto_venta":null,"su_doc":"201-327","importe_pendiente":47999.99,"plazo_dias":7,"fecha_vencimiento":"2026-07-22","vencida":true,"dias_vencida":75,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-07-26","serie":"FC / 402","punto_venta":null,"su_doc":"00049","importe_pendiente":47499.92,"plazo_dias":7,"fecha_vencimiento":"2026-08-02","vencida":true,"dias_vencida":64,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-06-17","serie":"FC / 428","punto_venta":null,"su_doc":"201-237","importe_pendiente":40300.01,"plazo_dias":7,"fecha_vencimiento":"2026-06-24","vencida":true,"dias_vencida":103,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-08-15","serie":"FC / 410","punto_venta":null,"su_doc":"101-155","importe_pendiente":40051.0,"plazo_dias":7,"fecha_vencimiento":"2026-08-22","vencida":true,"dias_vencida":44,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-08-01","serie":"FC / 405","punto_venta":null,"su_doc":"101-105","importe_pendiente":36500.03,"plazo_dias":7,"fecha_vencimiento":"2026-08-08","vencida":true,"dias_vencida":58,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-07-04","serie":"FC / 432","punto_venta":null,"su_doc":"201-294","importe_pendiente":31899.99,"plazo_dias":7,"fecha_vencimiento":"2026-07-11","vencida":true,"dias_vencida":86,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-06-01","serie":"FC / 423","punto_venta":null,"su_doc":"201-186","importe_pendiente":31749.96,"plazo_dias":7,"fecha_vencimiento":"2026-06-08","vencida":true,"dias_vencida":119,"establecimiento":"compartido"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-05-19","serie":"C000201 / 129","punto_venta":"0002","su_doc":"201-150","importe_pendiente":19521.09,"plazo_dias":7,"fecha_vencimiento":"2026-05-26","vencida":true,"dias_vencida":132,"establecimiento":"ciudad"},{"proveedor":"SUREDA JUAN CARLOS","fecha":"2026-07-21","serie":"FC / 401","punto_venta":null,"su_doc":"00048","importe_pendiente":15448.24,"plazo_dias":7,"fecha_vencimiento":"2026-07-28","vencida":true,"dias_vencida":69,"establecimiento":"compartido"},{"proveedor":"DISTROSOL SOCIEDAD ANONIMA","fecha":"2026-09-16","serie":"FC / 295","punto_venta":null,"su_doc":"0003-00646333","importe_pendiente":153111.76,"plazo_dias":7,"fecha_vencimiento":"2026-09-23","vencida":true,"dias_vencida":12,"establecimiento":"compartido"},{"proveedor":"DISTROSOL SOCIEDAD ANONIMA","fecha":"2026-09-30","serie":"FC / 542","punto_venta":null,"su_doc":"0003-00648850","importe_pendiente":148616.28,"plazo_dias":7,"fecha_vencimiento":"2026-10-07","vencida":false,"dias_vencida":0,"establecimiento":"compartido"},{"proveedor":"DISTROSOL SOCIEDAD ANONIMA","fecha":"2026-09-11","serie":"FC / 294","punto_venta":null,"su_doc":"0003-00645824","importe_pendiente":148168.32,"plazo_dias":7,"fecha_vencimiento":"2026-09-18","vencida":true,"dias_vencida":17,"establecimiento":"compartido"},{"proveedor":"DISTROSOL SOCIEDAD ANONIMA","fecha":"2026-09-02","serie":"FC / 291","punto_venta":null,"su_doc":"0003-00643903","importe_pendiente":147831.81,"plazo_dias":7,"fecha_vencimiento":"2026-09-09","vencida":true,"dias_vencida":26,"establecimiento":"compartido"},{"proveedor":"DISTROSOL SOCIEDAD ANONIMA","fecha":"2026-10-02","serie":"FC / 555","punto_venta":null,"su_doc":"0003-00649543","importe_pendiente":144529.86,"plazo_dias":7,"fecha_vencimiento":"2026-10-09","vencida":false,"dias_vencida":0,"establecimiento":"compartido"},{"proveedor":"DISTROSOL SOCIEDAD ANONIMA","fecha":"2026-09-04","serie":"FC / 292","punto_venta":null,"su_doc":"0003-00644483","importe_pendiente":140624.23,"plazo_dias":7,"fecha_vencimiento":"2026-09-11","vencida":true,"dias_vencida":24,"establecimiento":"compartido"},{"proveedor":"DISTROSOL SOCIEDAD ANONIMA","fecha":"2026-09-09","serie":"FC / 293","punto_venta":null,"su_doc":"0003-00645102","importe_pendiente":136203.07,"plazo_dias":7,"fecha_vencimiento":"2026-09-16","vencida":true,"dias_vencida":19,"establecimiento":"compartido"},{"proveedor":"DISTROSOL SOCIEDAD ANONIMA","fecha":"2026-08-24","serie":"C000201 / 344","punto_venta":"0002","su_doc":"0003-00642304","importe_pendiente":132287.13,"plazo_dias":7,"fecha_vencimiento":"2026-08-31","vencida":true,"dias_vencida":35,"establecimiento":"ciudad"},{"proveedor":"DISTROSOL SOCIEDAD ANONIMA","fecha":"2026-08-20","serie":"C000201 / 343","punto_venta":"0002","su_doc":"0003-00641608","importe_pendiente":131599.85,"plazo_dias":7,"fecha_vencimiento":"2026-08-27","vencida":true,"dias_vencida":39,"establecimiento":"ciudad"},{"proveedor":"DISTROSOL SOCIEDAD ANONIMA","fecha":"2026-08-10","serie":"C000201 / 311","punto_venta":"0002","su_doc":"0003-00639904","importe_pendiente":129426.9,"plazo_dias":7,"fecha_vencimiento":"2026-08-17","vencida":true,"dias_vencida":49,"establecimiento":"ciudad"},{"proveedor":"DISTROSOL SOCIEDAD ANONIMA","fecha":"2026-09-25","serie":"FC / 513","punto_venta":null,"su_doc":"0003-00648273","importe_pendiente":127472.39,"plazo_dias":7,"fecha_vencimiento":"2026-10-02","vencida":true,"dias_vencida":3,"establecimiento":"compartido"},{"proveedor":"DISTROSOL SOCIEDAD ANONIMA","fecha":"2026-09-18","serie":"FC / 469","punto_venta":null,"su_doc":"0003-00646980","importe_pendiente":126821.83,"plazo_dias":7,"fecha_vencimiento":"2026-09-25","vencida":true,"dias_vencida":10,"establecimiento":"compartido"},{"proveedor":"DISTROSOL SOCIEDAD ANONIMA","fecha":"2026-08-13","serie":"C000201 / 341","punto_venta":"0002","su_doc":"0003-00640610","importe_pendiente":126314.24,"plazo_dias":7,"fecha_vencimiento":"2026-08-20","vencida":true,"dias_vencida":46,"establecimiento":"ciudad"},{"proveedor":"DISTROSOL SOCIEDAD ANONIMA","fecha":"2026-07-29","serie":"C000201 / 318","punto_venta":"0002","su_doc":"0003-00637586","importe_pendiente":123307.81,"plazo_dias":7,"fecha_vencimiento":"2026-08-05","vencida":true,"dias_vencida":61,"establecimiento":"ciudad"},{"proveedor":"DISTROSOL SOCIEDAD ANONIMA","fecha":"2026-08-06","serie":"C000201 / 310","punto_venta":"0002","su_doc":"0003-00639438","importe_pendiente":121352.95,"plazo_dias":7,"fecha_vencimiento":"2026-08-13","vencida":true,"dias_vencida":53,"establecimiento":"ciudad"},{"proveedor":"DISTROSOL SOCIEDAD ANONIMA","fecha":"2026-08-19","serie":"C000201 / 342","punto_venta":"0002","su_doc":"0003-00641170","importe_pendiente":119646.46,"plazo_dias":7,"fecha_vencimiento":"2026-08-26","vencida":true,"dias_vencida":40,"establecimiento":"ciudad"},{"proveedor":"DISTROSOL SOCIEDAD ANONIMA","fecha":"2026-07-29","serie":"C000201 / 317","punto_venta":"0002","su_doc":"0003-00637572","importe_pendiente":117410.0,"plazo_dias":7,"fecha_vencimiento":"2026-08-05","vencida":true,"dias_vencida":61,"establecimiento":"ciudad"},{"proveedor":"DISTROSOL SOCIEDAD ANONIMA","fecha":"2026-09-23","serie":"FC / 503","punto_venta":null,"su_doc":"0003-00647600","importe_pendiente":97646.79,"plazo_dias":7,"fecha_vencimiento":"2026-09-30","vencida":true,"dias_vencida":5,"establecimiento":"compartido"},{"proveedor":"DISTROSOL SOCIEDAD ANONIMA","fecha":"2026-09-23","serie":"FC / 502","punto_venta":null,"su_doc":"0003-00647603","importe_pendiente":47875.4,"plazo_dias":7,"fecha_vencimiento":"2026-09-30","vencida":true,"dias_vencida":5,"establecimiento":"compartido"},{"proveedor":"DISTROSOL SOCIEDAD ANONIMA","fecha":"2026-09-25","serie":"FC / 512","punto_venta":null,"su_doc":"0003-00648278","importe_pendiente":18580.94,"plazo_dias":7,"fecha_vencimiento":"2026-10-02","vencida":true,"dias_vencida":3,"establecimiento":"compartido"},{"proveedor":"DISTROSOL SOCIEDAD ANONIMA","fecha":"2026-10-02","serie":"FC / 554","punto_venta":null,"su_doc":"0003-00649566","importe_pendiente":0.0,"plazo_dias":7,"fecha_vencimiento":"2026-10-09","vencida":false,"dias_vencida":0,"establecimiento":"compartido"},{"proveedor":"DISTROSOL SOCIEDAD ANONIMA","fecha":"2026-09-11","serie":"FC / 470","punto_venta":null,"su_doc":"0003-00645850","importe_pendiente":0.0,"plazo_dias":7,"fecha_vencimiento":"2026-09-18","vencida":true,"dias_vencida":17,"establecimiento":"compartido"},{"proveedor":"CUTULI ALFREDO CLAUDIO","fecha":"2026-07-20","serie":"C000201 / 321","punto_venta":"0002","su_doc":"00003-00000129","importe_pendiente":1388717.0,"plazo_dias":7,"fecha_vencimiento":"2026-07-27","vencida":true,"dias_vencida":70,"establecimiento":"ciudad"},{"proveedor":"CUTULI ALFREDO CLAUDIO","fecha":"2026-09-28","serie":"FC / 535","punto_venta":null,"su_doc":"00003-00000140","importe_pendiente":484416.24,"plazo_dias":7,"fecha_vencimiento":"2026-10-05","vencida":false,"dias_vencida":0,"establecimiento":"compartido"},{"proveedor":"CUTULI ALFREDO CLAUDIO","fecha":"2026-08-08","serie":"C000201 / 339","punto_venta":"0002","su_doc":"0001-000000131","importe_pendiente":148830.0,"plazo_dias":7,"fecha_vencimiento":"2026-08-15","vencida":true,"dias_vencida":51,"establecimiento":"ciudad"},{"proveedor":"BACA LOGISTICA CUYO S.A.S","fecha":"2026-09-21","serie":"FC / 490","punto_venta":null,"su_doc":"0004-00035247","importe_pendiente":265121.53,"plazo_dias":7,"fecha_vencimiento":"2026-09-28","vencida":true,"dias_vencida":7,"establecimiento":"compartido"},{"proveedor":"BACA LOGISTICA CUYO S.A.S","fecha":"2026-09-23","serie":"FC / 505","punto_venta":null,"su_doc":"0004-00035358","importe_pendiente":250067.46,"plazo_dias":7,"fecha_vencimiento":"2026-09-30","vencida":true,"dias_vencida":5,"establecimiento":"compartido"},{"proveedor":"BACA LOGISTICA CUYO S.A.S","fecha":"2026-09-12","serie":"C000102 / 226","punto_venta":"0001","su_doc":"0004-00034934","importe_pendiente":235557.39,"plazo_dias":7,"fecha_vencimiento":"2026-09-19","vencida":true,"dias_vencida":16,"establecimiento":"la_puntilla"},{"proveedor":"BACA LOGISTICA CUYO S.A.S","fecha":"2026-09-30","serie":"FC / 546","punto_venta":null,"su_doc":"0001-00035512","importe_pendiente":212696.56,"plazo_dias":7,"fecha_vencimiento":"2026-10-07","vencida":false,"dias_vencida":0,"establecimiento":"compartido"},{"proveedor":"BACA LOGISTICA CUYO S.A.S","fecha":"2026-09-09","serie":"FC / 289","punto_venta":null,"su_doc":"0004-00034786","importe_pendiente":185058.16,"plazo_dias":7,"fecha_vencimiento":"2026-09-16","vencida":true,"dias_vencida":19,"establecimiento":"compartido"},{"proveedor":"BACA LOGISTICA CUYO S.A.S","fecha":"2026-09-30","serie":"FC / 544","punto_venta":null,"su_doc":"0004-00035498","importe_pendiente":148952.36,"plazo_dias":7,"fecha_vencimiento":"2026-10-07","vencida":false,"dias_vencida":0,"establecimiento":"compartido"},{"proveedor":"BACA LOGISTICA CUYO S.A.S","fecha":"2026-09-16","serie":"FC / 286","punto_venta":null,"su_doc":"0004-00035107","importe_pendiente":139185.9,"plazo_dias":7,"fecha_vencimiento":"2026-09-23","vencida":true,"dias_vencida":12,"establecimiento":"compartido"},{"proveedor":"BACA LOGISTICA CUYO S.A.S","fecha":"2026-09-02","serie":"C000102 / 224","punto_venta":"0001","su_doc":"0004-00034481","importe_pendiente":135430.21,"plazo_dias":7,"fecha_vencimiento":"2026-09-09","vencida":true,"dias_vencida":26,"establecimiento":"la_puntilla"},{"proveedor":"BACA LOGISTICA CUYO S.A.S","fecha":"2026-09-06","serie":"C000102 / 225","punto_venta":"0001","su_doc":"0004-00034678","importe_pendiente":129022.06,"plazo_dias":7,"fecha_vencimiento":"2026-09-13","vencida":true,"dias_vencida":22,"establecimiento":"la_puntilla"},{"proveedor":"BACA LOGISTICA CUYO S.A.S","fecha":"2026-09-16","serie":"FC / 287","punto_venta":null,"su_doc":"0004-00035120","importe_pendiente":44940.74,"plazo_dias":7,"fecha_vencimiento":"2026-09-23","vencida":true,"dias_vencida":12,"establecimiento":"compartido"},{"proveedor":"S.A. ANGULO AGROPECUARIA E INMOBILIARIA","fecha":"2026-09-04","serie":"FC / 281","punto_venta":null,"su_doc":"0015-00031931","importe_pendiente":268347.25,"plazo_dias":7,"fecha_vencimiento":"2026-09-11","vencida":true,"dias_vencida":24,"establecimiento":"compartido"},{"proveedor":"S.A. ANGULO AGROPECUARIA E INMOBILIARIA","fecha":"2026-08-31","serie":"C000201 / 366","punto_venta":"0002","su_doc":"00015-00031869","importe_pendiente":228179.0,"plazo_dias":7,"fecha_vencimiento":"2026-09-07","vencida":true,"dias_vencida":28,"establecimiento":"ciudad"},{"proveedor":"S.A. ANGULO AGROPECUARIA E INMOBILIARIA","fecha":"2026-09-25","serie":"FC / 538","punto_venta":null,"su_doc":"A00015-00032210","importe_pendiente":220666.97,"plazo_dias":7,"fecha_vencimiento":"2026-10-02","vencida":true,"dias_vencida":3,"establecimiento":"compartido"},{"proveedor":"S.A. ANGULO AGROPECUARIA E INMOBILIARIA","fecha":"2026-09-23","serie":"FC / 506","punto_venta":null,"su_doc":"0015-00032176","importe_pendiente":219294.57,"plazo_dias":7,"fecha_vencimiento":"2026-09-30","vencida":true,"dias_vencida":5,"establecimiento":"compartido"},{"proveedor":"S.A. ANGULO AGROPECUARIA E INMOBILIARIA","fecha":"2026-09-16","serie":"FC / 462","punto_venta":null,"su_doc":"0015-00032076","importe_pendiente":216409.08,"plazo_dias":7,"fecha_vencimiento":"2026-09-23","vencida":true,"dias_vencida":12,"establecimiento":"compartido"},{"proveedor":"S.A. ANGULO AGROPECUARIA E INMOBILIARIA","fecha":"2026-09-19","serie":"FC / 465","punto_venta":null,"su_doc":"A00015-00032110","importe_pendiente":173247.05,"plazo_dias":7,"fecha_vencimiento":"2026-09-26","vencida":true,"dias_vencida":9,"establecimiento":"compartido"},{"proveedor":"S.A. ANGULO AGROPECUARIA E INMOBILIARIA","fecha":"2026-09-11","serie":"FC / 312","punto_venta":null,"su_doc":"A00015-00032031","importe_pendiente":169021.47,"plazo_dias":7,"fecha_vencimiento":"2026-09-18","vencida":true,"dias_vencida":17,"establecimiento":"compartido"},{"proveedor":"S.A. ANGULO AGROPECUARIA E INMOBILIARIA","fecha":"2026-09-30","serie":"FC / 545","punto_venta":null,"su_doc":"A00015-00032275","importe_pendiente":154466.88,"plazo_dias":7,"fecha_vencimiento":"2026-10-07","vencida":false,"dias_vencida":0,"establecimiento":"compartido"},{"proveedor":"ROBERTO ALCARAZ S.A","fecha":"2026-09-24","serie":"FC / 530","punto_venta":null,"su_doc":"01001-00021674","importe_pendiente":479705.61,"plazo_dias":7,"fecha_vencimiento":"2026-10-01","vencida":true,"dias_vencida":4,"establecimiento":"compartido"},{"proveedor":"ROBERTO ALCARAZ S.A","fecha":"2026-09-02","serie":"FC / 280","punto_venta":null,"su_doc":"1001-00021559","importe_pendiente":446230.66,"plazo_dias":7,"fecha_vencimiento":"2026-09-09","vencida":true,"dias_vencida":26,"establecimiento":"compartido"},{"proveedor":"ROBERTO ALCARAZ S.A","fecha":"2026-09-22","serie":"FC / 497","punto_venta":null,"su_doc":"A01001-00021675","importe_pendiente":422639.77,"plazo_dias":7,"fecha_vencimiento":"2026-09-29","vencida":true,"dias_vencida":6,"establecimiento":"compartido"},{"proveedor":"ROBERTO ALCARAZ S.A","fecha":"2026-08-21","serie":"C000201 / 364","punto_venta":"0002","su_doc":"A01001-00021463","importe_pendiente":285329.21,"plazo_dias":7,"fecha_vencimiento":"2026-08-28","vencida":true,"dias_vencida":38,"establecimiento":"ciudad"},{"proveedor":"HAWAII DISTRIBUCION S.A.","fecha":"2026-09-23","serie":"FC / 500","punto_venta":null,"su_doc":"0009-00367440","importe_pendiente":790238.7,"plazo_dias":7,"fecha_vencimiento":"2026-09-30","vencida":true,"dias_vencida":5,"establecimiento":"compartido"},{"proveedor":"HAWAII DISTRIBUCION S.A.","fecha":"2026-09-29","serie":"FC / 533","punto_venta":null,"su_doc":"0009-000368596","importe_pendiente":247958.9,"plazo_dias":7,"fecha_vencimiento":"2026-10-06","vencida":false,"dias_vencida":0,"establecimiento":"compartido"},{"proveedor":"HAWAII DISTRIBUCION S.A.","fecha":"2026-09-29","serie":"FC / 532","punto_venta":null,"su_doc":"0009-000368602","importe_pendiente":170845.31,"plazo_dias":7,"fecha_vencimiento":"2026-10-06","vencida":false,"dias_vencida":0,"establecimiento":"compartido"},{"proveedor":"AGUSTIN HIDALGO (ADMIN Y CONTADOR)","fecha":"2026-04-08","serie":"FC / 127","punto_venta":null,"su_doc":"SIN FACTURA","importe_pendiente":900000.0,"plazo_dias":7,"fecha_vencimiento":"2026-04-15","vencida":true,"dias_vencida":173,"establecimiento":"compartido"},{"proveedor":"AGUSTIN HIDALGO (ADMIN Y CONTADOR)","fecha":"2026-05-14","serie":"FC / 201","punto_venta":null,"su_doc":"ABRIL","importe_pendiente":200000.0,"plazo_dias":7,"fecha_vencimiento":"2026-05-21","vencida":true,"dias_vencida":137,"establecimiento":"compartido"},{"proveedor":"CAROLINA FINORIO (MKT)","fecha":"2026-04-08","serie":"FC / 133","punto_venta":null,"su_doc":"SIN FACTURA","importe_pendiente":500000.0,"plazo_dias":7,"fecha_vencimiento":"2026-04-15","vencida":true,"dias_vencida":173,"establecimiento":"compartido"},{"proveedor":"CAROLINA FINORIO (MKT)","fecha":"2026-05-14","serie":"FC / 204","punto_venta":null,"su_doc":"ABRIL","importe_pendiente":500000.0,"plazo_dias":7,"fecha_vencimiento":"2026-05-21","vencida":true,"dias_vencida":137,"establecimiento":"compartido"},{"proveedor":"TOMAKO S.A","fecha":"2026-09-29","serie":"FC / 539","punto_venta":null,"su_doc":"00006-00016469","importe_pendiente":283018.98,"plazo_dias":7,"fecha_vencimiento":"2026-10-06","vencida":false,"dias_vencida":0,"establecimiento":"compartido"},{"proveedor":"TOMAKO S.A","fecha":"2026-09-14","serie":"FC / 282","punto_venta":null,"su_doc":"00006-00016253","importe_pendiente":216142.01,"plazo_dias":7,"fecha_vencimiento":"2026-09-21","vencida":true,"dias_vencida":14,"establecimiento":"compartido"},{"proveedor":"TOMAKO S.A","fecha":"2026-09-02","serie":"C000201 / 369","punto_venta":"0002","su_doc":"00006-00016053","importe_pendiente":174846.97,"plazo_dias":7,"fecha_vencimiento":"2026-09-09","vencida":true,"dias_vencida":26,"establecimiento":"ciudad"},{"proveedor":"TOMAKO S.A","fecha":"2026-09-22","serie":"FC / 498","punto_venta":null,"su_doc":"00006-00016361","importe_pendiente":138620.02,"plazo_dias":7,"fecha_vencimiento":"2026-09-29","vencida":true,"dias_vencida":6,"establecimiento":"compartido"},{"proveedor":"TOMAKO S.A","fecha":"2026-08-21","serie":"C000201 / 368","punto_venta":"0002","su_doc":"00006-00015925","importe_pendiente":95426.98,"plazo_dias":7,"fecha_vencimiento":"2026-08-28","vencida":true,"dias_vencida":38,"establecimiento":"ciudad"},{"proveedor":"CASETTI TOMAS (ABOGADO LABORAL)","fecha":"2026-05-30","serie":"FC / 209","punto_venta":null,"su_doc":"MAYO","importe_pendiente":200000.0,"plazo_dias":7,"fecha_vencimiento":"2026-06-06","vencida":true,"dias_vencida":121,"establecimiento":"compartido"},{"proveedor":"CASETTI TOMAS (ABOGADO LABORAL)","fecha":"2026-05-14","serie":"FC / 202","punto_venta":null,"su_doc":"ABRIL","importe_pendiente":200000.0,"plazo_dias":7,"fecha_vencimiento":"2026-05-21","vencida":true,"dias_vencida":137,"establecimiento":"compartido"},{"proveedor":"CASETTI TOMAS (ABOGADO LABORAL)","fecha":"2026-04-08","serie":"FC / 125","punto_venta":null,"su_doc":"SIN FACTURA","importe_pendiente":200000.0,"plazo_dias":7,"fecha_vencimiento":"2026-04-15","vencida":true,"dias_vencida":173,"establecimiento":"compartido"},{"proveedor":"CUYOAROMAS SA","fecha":"2026-04-30","serie":"FC / 192","punto_venta":null,"su_doc":"0003-00005298","importe_pendiente":213912.4,"plazo_dias":7,"fecha_vencimiento":"2026-05-07","vencida":true,"dias_vencida":151,"establecimiento":"compartido"},{"proveedor":"CUYOAROMAS SA","fecha":"2026-05-27","serie":"FC / 328","punto_venta":null,"su_doc":"3-00005457","importe_pendiente":125093.68,"plazo_dias":7,"fecha_vencimiento":"2026-06-03","vencida":true,"dias_vencida":124,"establecimiento":"compartido"},{"proveedor":"CUYOAROMAS SA","fecha":"2026-08-24","serie":"C000201 / 340","punto_venta":"0002","su_doc":"3-00005689","importe_pendiente":119590.35,"plazo_dias":7,"fecha_vencimiento":"2026-08-31","vencida":true,"dias_vencida":35,"establecimiento":"ciudad"},{"proveedor":"CUYOAROMAS SA","fecha":"2026-03-12","serie":"FC / 19","punto_venta":null,"su_doc":"00003-00005256","importe_pendiente":88481.25,"plazo_dias":7,"fecha_vencimiento":"2026-03-19","vencida":true,"dias_vencida":200,"establecimiento":"compartido"},{"proveedor":"ARNALDO CHAPINI S R L","fecha":"2026-10-01","serie":"FC / 547","punto_venta":null,"su_doc":"00020-00015641","importe_pendiente":426347.95,"plazo_dias":7,"fecha_vencimiento":"2026-10-08","vencida":false,"dias_vencida":0,"establecimiento":"compartido"},{"proveedor":"ENZO DARIO VELAZQUEZ (RRHH)","fecha":"2026-04-08","serie":"FC / 135","punto_venta":null,"su_doc":"SIN FACTURA","importe_pendiente":210000.0,"plazo_dias":7,"fecha_vencimiento":"2026-04-15","vencida":true,"dias_vencida":173,"establecimiento":"compartido"},{"proveedor":"ENZO DARIO VELAZQUEZ (RRHH)","fecha":"2026-05-14","serie":"FC / 205","punto_venta":null,"su_doc":"ABRIL","importe_pendiente":210000.0,"plazo_dias":7,"fecha_vencimiento":"2026-05-21","vencida":true,"dias_vencida":137,"establecimiento":"compartido"},{"proveedor":"ICG ARGENTINA S.A","fecha":"2026-06-05","serie":"FC / 217","punto_venta":null,"su_doc":"0004-00023092","importe_pendiente":415562.4,"plazo_dias":7,"fecha_vencimiento":"2026-06-12","vencida":true,"dias_vencida":115,"establecimiento":"compartido"},{"proveedor":"TOMMYS PICKLES","fecha":"2026-09-21","serie":"FC / 487","punto_venta":null,"su_doc":"00003-00000363","importe_pendiente":114800.0,"plazo_dias":7,"fecha_vencimiento":"2026-09-28","vencida":true,"dias_vencida":7,"establecimiento":"compartido"},{"proveedor":"TOMMYS PICKLES","fecha":"2026-09-21","serie":"FC / 486","punto_venta":null,"su_doc":"00003-00000361","importe_pendiente":114800.0,"plazo_dias":7,"fecha_vencimiento":"2026-09-28","vencida":true,"dias_vencida":7,"establecimiento":"compartido"},{"proveedor":"TOMMYS PICKLES","fecha":"2026-09-16","serie":"FC / 478","punto_venta":null,"su_doc":"00003-00000362","importe_pendiente":99800.0,"plazo_dias":7,"fecha_vencimiento":"2026-09-23","vencida":true,"dias_vencida":12,"establecimiento":"compartido"},{"proveedor":"EL CARIBE","fecha":"2026-08-28","serie":"FC / 480","punto_venta":null,"su_doc":"000201-474","importe_pendiente":124079.99,"plazo_dias":7,"fecha_vencimiento":"2026-09-04","vencida":true,"dias_vencida":31,"establecimiento":"compartido"},{"proveedor":"EL CARIBE","fecha":"2026-09-17","serie":"FC / 474","punto_venta":null,"su_doc":"000201-546","importe_pendiente":123000.06,"plazo_dias":7,"fecha_vencimiento":"2026-09-24","vencida":true,"dias_vencida":11,"establecimiento":"compartido"},{"proveedor":"JUAN PABLO LOPEZ (ADMIN)","fecha":"2026-05-14","serie":"FC / 207","punto_venta":null,"su_doc":"ABRIL","importe_pendiente":225000.0,"plazo_dias":7,"fecha_vencimiento":"2026-05-21","vencida":true,"dias_vencida":137,"establecimiento":"compartido"},{"proveedor":"WAGGON S.A.S","fecha":"2026-09-21","serie":"FC / 499","punto_venta":null,"su_doc":"0001-00010162","importe_pendiente":97562.68,"plazo_dias":7,"fecha_vencimiento":"2026-09-28","vencida":true,"dias_vencida":7,"establecimiento":"compartido"},{"proveedor":"WAGGON S.A.S","fecha":"2026-09-30","serie":"FC / 541","punto_venta":null,"su_doc":"0001-00010290","importe_pendiente":93935.22,"plazo_dias":7,"fecha_vencimiento":"2026-10-07","vencida":false,"dias_vencida":0,"establecimiento":"compartido"},{"proveedor":"WAGGON S.A.S","fecha":"2026-09-23","serie":"FC / 504","punto_venta":null,"su_doc":"0001-00010189","importe_pendiente":25696.25,"plazo_dias":7,"fecha_vencimiento":"2026-09-30","vencida":true,"dias_vencida":5,"establecimiento":"compartido"},{"proveedor":"EMBOTELLADORA DEL ATLANTICO S.A.","fecha":"2026-04-17","serie":"C000201 / 14","punto_venta":"0002","su_doc":"1253-1041684","importe_pendiente":216164.66,"plazo_dias":7,"fecha_vencimiento":"2026-04-24","vencida":true,"dias_vencida":164,"establecimiento":"ciudad"},{"proveedor":"CAMPO MARIELA ANALIA","fecha":"2026-09-25","serie":"FC / 523","punto_venta":null,"su_doc":"00000598","importe_pendiente":114950.0,"plazo_dias":7,"fecha_vencimiento":"2026-10-02","vencida":true,"dias_vencida":3,"establecimiento":"compartido"},{"proveedor":"CAMPO MARIELA ANALIA","fecha":"2026-09-19","serie":"FC / 472","punto_venta":null,"su_doc":"00000595","importe_pendiente":95000.13,"plazo_dias":7,"fecha_vencimiento":"2026-09-26","vencida":true,"dias_vencida":9,"establecimiento":"compartido"},{"proveedor":"ROTELLINI GUILLERMO DANIEL","fecha":"2025-12-13","serie":"FC / 28","punto_venta":null,"su_doc":"3813","importe_pendiente":92928.0,"plazo_dias":7,"fecha_vencimiento":"2025-12-20","vencida":true,"dias_vencida":289,"establecimiento":"compartido"},{"proveedor":"ROTELLINI GUILLERMO DANIEL","fecha":"2025-11-19","serie":"FC / 27","punto_venta":null,"su_doc":"3767","importe_pendiente":87120.0,"plazo_dias":7,"fecha_vencimiento":"2025-11-26","vencida":true,"dias_vencida":313,"establecimiento":"compartido"},{"proveedor":"HOJALDRE SAS","fecha":"2026-09-25","serie":"FC / 514","punto_venta":null,"su_doc":"00002-00003900","importe_pendiente":56510.81,"plazo_dias":7,"fecha_vencimiento":"2026-10-02","vencida":true,"dias_vencida":3,"establecimiento":"compartido"},{"proveedor":"HOJALDRE SAS","fecha":"2026-09-17","serie":"FC / 463","punto_venta":null,"su_doc":"00002-00003880","importe_pendiente":46680.73,"plazo_dias":7,"fecha_vencimiento":"2026-09-24","vencida":true,"dias_vencida":11,"establecimiento":"compartido"},{"proveedor":"HOJALDRE SAS","fecha":"2026-08-01","serie":"FC / 479","punto_venta":null,"su_doc":"00002-00003892","importe_pendiente":40761.45,"plazo_dias":7,"fecha_vencimiento":"2026-08-08","vencida":true,"dias_vencida":58,"establecimiento":"compartido"},{"proveedor":"HOJALDRE SAS","fecha":"2026-09-11","serie":"FC / 303","punto_venta":null,"su_doc":"00002-00003867","importe_pendiente":24950.9,"plazo_dias":7,"fecha_vencimiento":"2026-09-18","vencida":true,"dias_vencida":17,"establecimiento":"compartido"},{"proveedor":"ALMAOLIVA S.A.","fecha":"2026-08-31","serie":"C000201 / 335","punto_venta":"0002","su_doc":"00001250","importe_pendiente":72600.0,"plazo_dias":7,"fecha_vencimiento":"2026-09-07","vencida":true,"dias_vencida":28,"establecimiento":"ciudad"},{"proveedor":"ALMAOLIVA S.A.","fecha":"2026-06-05","serie":"C000201 / 158","punto_venta":"0002","su_doc":"0004-00001227","importe_pendiente":72600.0,"plazo_dias":7,"fecha_vencimiento":"2026-06-12","vencida":true,"dias_vencida":115,"establecimiento":"ciudad"},{"proveedor":"SANITAL S.A","fecha":"2026-09-05","serie":"C000201 / 367","punto_venta":"0002","su_doc":"00001-00030133","importe_pendiente":132737.0,"plazo_dias":7,"fecha_vencimiento":"2026-09-12","vencida":true,"dias_vencida":23,"establecimiento":"ciudad"},{"proveedor":"JULIA DELGADO (DISEÑO)","fecha":"2026-04-08","serie":"FC / 131","punto_venta":null,"su_doc":"00000051","importe_pendiente":106500.0,"plazo_dias":7,"fecha_vencimiento":"2026-04-15","vencida":true,"dias_vencida":173,"establecimiento":"compartido"},{"proveedor":"MATANGA BOMBAL S.A.S.","fecha":"2026-09-22","serie":"FC / 493","punto_venta":null,"su_doc":"00000063","importe_pendiente":66300.0,"plazo_dias":7,"fecha_vencimiento":"2026-09-29","vencida":true,"dias_vencida":6,"establecimiento":"compartido"},{"proveedor":"MATANGA BOMBAL S.A.S.","fecha":"2026-09-22","serie":"FC / 494","punto_venta":null,"su_doc":"00000066","importe_pendiente":33150.0,"plazo_dias":7,"fecha_vencimiento":"2026-09-29","vencida":true,"dias_vencida":6,"establecimiento":"compartido"},{"proveedor":"ARCHIVO IMPRIMIR S. A.","fecha":"2026-09-08","serie":"C000101 / 96","punto_venta":"0001","su_doc":"0002-00002149","importe_pendiente":94380.0,"plazo_dias":7,"fecha_vencimiento":"2026-09-15","vencida":true,"dias_vencida":20,"establecimiento":"la_puntilla"},{"proveedor":"JACOMY ANDRES FELIPE","fecha":"2026-09-08","serie":"C000102 / 238","punto_venta":"0001","su_doc":"0003-00000085","importe_pendiente":93600.0,"plazo_dias":7,"fecha_vencimiento":"2026-09-15","vencida":true,"dias_vencida":20,"establecimiento":"la_puntilla"},{"proveedor":"DI MARCO","fecha":"2026-01-20","serie":"FC / 21","punto_venta":null,"su_doc":"0035 - 00111399","importe_pendiente":28605.12,"plazo_dias":7,"fecha_vencimiento":"2026-01-27","vencida":true,"dias_vencida":251,"establecimiento":"compartido"},{"proveedor":"DI MARCO","fecha":"2026-02-17","serie":"FC / 22","punto_venta":null,"su_doc":"0035 - 00112616","importe_pendiente":27242.98,"plazo_dias":7,"fecha_vencimiento":"2026-02-24","vencida":true,"dias_vencida":223,"establecimiento":"compartido"},{"proveedor":"DI MARCO","fecha":"2025-12-25","serie":"FC / 20","punto_venta":null,"su_doc":"0035 - 00110203","importe_pendiente":16742.23,"plazo_dias":7,"fecha_vencimiento":"2026-01-01","vencida":true,"dias_vencida":277,"establecimiento":"compartido"},{"proveedor":"BIANCO Y NERO S.R.L.","fecha":"2026-09-18","serie":"FC / 327","punto_venta":null,"su_doc":"00016-00002639","importe_pendiente":60414.57,"plazo_dias":7,"fecha_vencimiento":"2026-09-25","vencida":true,"dias_vencida":10,"establecimiento":"compartido"},{"proveedor":"RIILI PABLO (DISEÑO)","fecha":"2026-04-08","serie":"FC / 132","punto_venta":null,"su_doc":"00000132","importe_pendiente":60000.0,"plazo_dias":7,"fecha_vencimiento":"2026-04-15","vencida":true,"dias_vencida":173,"establecimiento":"compartido"},{"proveedor":"MORETTI LOGISTICA S.R.L","fecha":"2026-09-12","serie":"FC / 309","punto_venta":null,"su_doc":"0012-00002877","importe_pendiente":59754.88,"plazo_dias":7,"fecha_vencimiento":"2026-09-19","vencida":true,"dias_vencida":16,"establecimiento":"compartido"}]};
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+function fmt(n){
+  if(n==null||isNaN(n))return '—';
+  if(Math.abs(n)>=1e6) return '$'+(n/1e6).toFixed(1)+'M';
+  if(Math.abs(n)>=1e3) return '$'+(n/1e3).toFixed(0)+'K';
+  return '$'+Math.round(n).toLocaleString('es-AR');
+}
+function fmtFull(n){
+  if(n==null||isNaN(n))return '—';
+  return '$'+n.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function fmtDate(iso){
+  if(!iso)return '—';
+  const [y,m,d]=iso.split('-');
+  return d+'/'+m+'/'+y;
+}
+function daysTill(iso){
+  const t=new Date(iso+'T00:00:00');
+  const n=new Date(); n.setHours(0,0,0,0);
+  return Math.round((t-n)/86400000);
+}
+const ESTAB_META = {
+  la_puntilla: {label:'La Puntilla', icon:'🏡', cls:'e-lp', color:'var(--lp)'},
+  ciudad:      {label:'Ciudad',      icon:'🏙️', cls:'e-cd', color:'var(--cd)'},
+  compartido:  {label:'Compartido',  icon:'🔄', cls:'e-cp', color:'var(--cp)'},
+};
+function estabBadge(estabs){
+  if(!estabs||estabs.length===0) return '<span class="ebadge e-cp">—</span>';
+  if(estabs.length>1 && estabs.some(e=>e!=='compartido')){
+    const both = estabs.filter(e=>e!=='compartido');
+    return both.map(e=>{
+      const m=ESTAB_META[e]||{label:e,cls:'e-cp'};
+      return `<span class="ebadge ${m.cls}">${m.icon} ${m.label}</span>`;
+    }).join('&nbsp;');
+  }
+  const e = estabs[0];
+  const m = ESTAB_META[e]||{label:e,cls:'e-cp'};
+  return `<span class="ebadge ${m.cls}">${m.icon} ${m.label}</span>`;
+}
+function estabDot(estab){
+  const m=ESTAB_META[estab]||ESTAB_META.compartido;
+  return `<span class="ebadge ${m.cls}" style="font-size:9px;padding:1px 6px">${m.icon} ${m.label}</span>`;
+}
+
+// ── Per-provider established amounts (computed from facturas) ─────────────────
+const provEstabAmts = {};
+D.facturas.forEach(f=>{
+  const p=f.proveedor, e=f.establecimiento||'compartido';
+  if(!provEstabAmts[p]) provEstabAmts[p]={la_puntilla:0,ciudad:0,compartido:0};
+  provEstabAmts[p][e]+= f.importe_pendiente||0;
+});
+
+// ── KPIs ─────────────────────────────────────────────────────────────────────
+const PE = D.por_establecimiento||{};
+const lpD = PE.la_puntilla||{pendiente:0,vencida:0,vigente:0,cant_facturas:0,cant_proveedores:0};
+const cdD = PE.ciudad     ||{pendiente:0,vencida:0,vigente:0,cant_facturas:0,cant_proveedores:0};
+const cpD = PE.compartido ||{pendiente:0,vencida:0,vigente:0,cant_facturas:0,cant_proveedores:0};
+
+$('k-pend').textContent  = fmt(D.total_pendiente);
+$('k-venc').textContent  = fmt(D.total_vencida);
+$('k-vig').textContent   = fmt(D.total_vigente);
+$('k-pct').textContent   = D.total_pendiente>0 ? (D.total_vencida/D.total_pendiente*100).toFixed(1)+'%' : '—';
+$('k-plazo').textContent = D.plazo_pago_dias+'d';
+$('k-lp-pend').textContent = fmt(lpD.pendiente);
+$('k-lp-venc').textContent = fmt(lpD.vencida);
+$('k-cd-pend').textContent = fmt(cdD.pendiente);
+$('k-cd-venc').textContent = fmt(cdD.vencida);
+$('k-cp-pend').textContent = fmt(cpD.pendiente);
+$('hm').innerHTML = 'Actualizado<br>'+D.generado+'<br><span style="color:rgba(255,255,255,.15);font-size:9px">Modo: '+(D.modo_establecimiento||'serie')+'</span>';
+
+// ── Alert bar ────────────────────────────────────────────────────────────────
+(function(){
+  const recFact = D.facturas.filter(f=>f.vencida && f.dias_vencida>=0 && f.dias_vencida<=3);
+  const soonFact= D.facturas.filter(f=>!f.vencida && daysTill(f.fecha_vencimiento)<=7);
+  const chipsEl=$('alert-chips'), soonEl=$('alert-soon-chips'), soonLbl=$('alert-soon-label'), bar=$('alert-bar');
+  if(recFact.length===0 && soonFact.length===0){bar.classList.add('hidden');return;}
+  const grpRec={};
+  recFact.forEach(f=>{grpRec[f.proveedor]=(grpRec[f.proveedor]||0)+f.importe_pendiente;});
+  const grpSoon={};
+  soonFact.forEach(f=>{grpSoon[f.proveedor]=(grpSoon[f.proveedor]||0)+f.importe_pendiente;});
+  Object.entries(grpRec).slice(0,4).forEach(([p,v])=>{
+    const c=document.createElement('span'); c.className='chip';
+    c.textContent=p.split(' ')[0]+' '+fmt(v); chipsEl.appendChild(c);
+  });
+  if(Object.keys(grpSoon).length>0){
+    soonLbl.textContent='Próx. a vencer:';
+    Object.entries(grpSoon).slice(0,4).forEach(([p,v])=>{
+      const c=document.createElement('span'); c.className='chip soon';
+      c.textContent=p.split(' ')[0]+' '+fmt(v); soonEl.appendChild(c);
+    });
+  } else { soonLbl.style.display='none'; }
+})();
+
+// ── Aging totals ─────────────────────────────────────────────────────────────
+(function(){
+  let a0=0,a30=0,a60=0,a90=0;
+  D.proveedores.forEach(p=>{a0+=p.d0_30;a30+=p.d30_60;a60+=p.d60_90;a90+=p.d90_mas;});
+  $('ag0').textContent=fmt(a0); $('ag30').textContent=fmt(a30);
+  $('ag60').textContent=fmt(a60); $('ag90').textContent=fmt(a90);
+})();
+
+// ── Establishment cards ──────────────────────────────────────────────────────
+(function(){
+  const fill = (prefix, data, color) => {
+    if(!data) return;
+    $(prefix+'-pend').textContent = fmt(data.pendiente);
+    $(prefix+'-venc').textContent = fmt(data.vencida);
+    $(prefix+'-vig').textContent  = fmt(data.vigente);
+    $(prefix+'-meta').textContent = (data.cant_proveedores||'?')+' proveedores · '+(data.cant_facturas||'?')+' facturas';
+    const pct = data.pendiente>0 ? (data.vencida/data.pendiente*100) : 0;
+    $(prefix+'-bar').style.width = pct.toFixed(1)+'%';
+  };
+  fill('ep-lp', lpD, 'var(--lp)');
+  fill('ep-cd', cdD, 'var(--cd)');
+  fill('ep-cp', cpD, 'var(--cp)');
+})();
+
+// ── Charts ───────────────────────────────────────────────────────────────────
+const CTIP = {backgroundColor:'#1a1530',titleColor:'#f6d01e',bodyColor:'#e8e4f0',borderColor:'#2e2655',borderWidth:1};
+const CGRID_OPT = {color:'rgba(46,38,85,.5)'};
+
+// Establecimiento comparison bar
+(function(){
+  const labels=['La Puntilla','Ciudad','Compartido'];
+  const venc=[lpD.vencida,cdD.vencida,cpD.vencida];
+  const vig=[lpD.vigente,cdD.vigente,cpD.vigente];
+  new Chart($('ch-estab'),{type:'bar',
+    data:{labels,datasets:[
+      {label:'Vencida',data:venc,backgroundColor:['rgba(248,113,113,.7)','rgba(248,113,113,.7)','rgba(248,113,113,.7)'],borderRadius:4},
+      {label:'Vigente',data:vig, backgroundColor:['rgba(96,165,250,.6)','rgba(251,146,60,.6)','rgba(167,139,250,.6)'],borderRadius:4}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#7a6fa0',font:{size:11}}},tooltip:{...CTIP,callbacks:{label:ctx=>ctx.dataset.label+': '+fmtFull(ctx.raw)}}},
+      scales:{x:{stacked:true,ticks:{color:'#e8e4f0',font:{size:11}},grid:CGRID_OPT},
+              y:{stacked:true,ticks:{color:'#7a6fa0',font:{size:10},callback:v=>fmt(v)},grid:CGRID_OPT}}}
+  });
+})();
+
+// Donut total
+(function(){
+  new Chart($('ch-donut'),{type:'doughnut',
+    data:{labels:['Vencida','Vigente'],
+      datasets:[{data:[D.total_vencida,D.total_vigente],backgroundColor:['rgba(248,113,113,.75)','rgba(110,189,137,.65)'],borderColor:['#f87171','#6ebd89'],borderWidth:1}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'60%',
+      plugins:{legend:{position:'bottom',labels:{color:'#7a6fa0',font:{size:11},padding:12}},
+        tooltip:{...CTIP,callbacks:{label:ctx=>ctx.label+': '+fmtFull(ctx.raw)+' ('+((ctx.raw/D.total_pendiente)*100).toFixed(1)+'%)'}}}}
+  });
+})();
+
+// Top providers
+(function(){
+  const top=[...D.proveedores].sort((a,b)=>b.pendiente-a.pendiente).slice(0,10);
+  const estabColors=top.map(p=>{
+    const e=(p.establecimientos||['compartido']).filter(x=>x!=='compartido');
+    if(e.length===0||e.includes('compartido')) return 'rgba(167,139,250,.6)';
+    if(e.length===2) return 'rgba(246,208,30,.6)';
+    return e[0]==='la_puntilla'?'rgba(96,165,250,.7)':'rgba(251,146,60,.7)';
+  });
+  new Chart($('ch-top'),{type:'bar',
+    data:{labels:top.map(p=>p.proveedor.length>22?p.proveedor.slice(0,20)+'…':p.proveedor),
+      datasets:[{label:'Vencida',data:top.map(p=>p.vencida),backgroundColor:'rgba(248,113,113,.7)',borderRadius:4},
+                {label:'Vigente',data:top.map(p=>p.vigente),backgroundColor:estabColors,borderRadius:4}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#7a6fa0',font:{size:11}}},tooltip:{...CTIP,callbacks:{label:ctx=>ctx.dataset.label+': '+fmtFull(ctx.raw)}}},
+      scales:{x:{stacked:true,ticks:{color:'#7a6fa0',font:{size:10},callback:v=>fmt(v)},grid:CGRID_OPT},
+              y:{stacked:true,ticks:{color:'#e8e4f0',font:{size:10}},grid:CGRID_OPT}}}
+  });
+})();
+
+// ── Provider Table ────────────────────────────────────────────────────────────
+let provFilter  = 'all';
+let provEstab   = 'all';
+let provSort    = 'pendiente';
+
+function setFilter(f, btn, group){
+  if(group==='estado'){
+    provFilter = f;
+    document.querySelectorAll('#panel-proveedores .fbtn:not(.e-lp-btn):not(.e-cd-btn):not(.e-cp-btn)').forEach(b=>b.classList.remove('active'));
+  } else {
+    provEstab = provEstab===f ? 'all' : f;  // Toggle
+    document.querySelectorAll('#panel-proveedores .e-lp-btn,#panel-proveedores .e-cd-btn,#panel-proveedores .e-cp-btn').forEach(b=>b.classList.remove('active'));
+  }
+  btn.classList.toggle('active', group==='estado' || provEstab!=='all');
+  renderProvTable();
+}
+function setSortProv(v){ provSort=v; renderProvTable(); }
+function colSort(col){
+  provSort=col; $('sort-prov-sel').value=col;
+  document.querySelectorAll('.main-tbl th').forEach(th=>{
+    th.classList.remove('sorted');
+    if(th.dataset.col===col) th.classList.add('sorted');
+  });
+  renderProvTable();
+}
+function maxDiasVencida(prov){
+  const f=D.facturas.filter(x=>x.proveedor===prov.proveedor&&x.vencida);
+  return f.length?Math.max(...f.map(x=>x.dias_vencida)):0;
+}
+function oldestFecha(prov){
+  const f=D.facturas.filter(x=>x.proveedor===prov.proveedor&&x.vencida);
+  return f.length?f.reduce((a,b)=>a.fecha<b.fecha?a:b).fecha:null;
+}
+
+function renderProvTable(){
+  const search=$('prov-search').value.toLowerCase();
+  let data=[...D.proveedores];
+
+  if(provFilter==='vencida')   data=data.filter(p=>p.vencida>0);
+  if(provFilter==='vigente')   data=data.filter(p=>p.vigente>0);
+  if(provFilter==='overdue90') data=data.filter(p=>p.d90_mas>0);
+  if(provEstab!=='all') data=data.filter(p=>(p.establecimientos||[]).includes(provEstab));
+  if(search) data=data.filter(p=>p.proveedor.toLowerCase().includes(search));
+
+  if(provSort==='pendiente') data.sort((a,b)=>b.pendiente-a.pendiente);
+  else if(provSort==='vencida') data.sort((a,b)=>b.vencida-a.vencida);
+  else if(provSort==='vigente') data.sort((a,b)=>b.vigente-a.vigente);
+  else if(provSort==='nombre')  data.sort((a,b)=>a.proveedor.localeCompare(b.proveedor));
+  else if(provSort==='dias')    data.sort((a,b)=>maxDiasVencida(b)-maxDiasVencida(a));
+
+  const tbody=$('prov-tbody'), tfoot=$('prov-tfoot');
+  tbody.innerHTML='';
+
+  data.forEach((p,i)=>{
+    const pid='prov-'+i;
+    const pct=p.pendiente>0?p.vencida/p.pendiente:0;
+    const facts=D.facturas.filter(f=>f.proveedor===p.proveedor);
+    const filtFacts=provEstab!=='all'?facts.filter(f=>f.establecimiento===provEstab):facts;
+
+    // Amount to show (filtered by establecimiento if active)
+    const showPend = provEstab!=='all' ? (provEstabAmts[p.proveedor]?.[provEstab]||0) : p.pendiente;
+    const showVenc = provEstab!=='all' ? filtFacts.filter(f=>f.vencida).reduce((s,f)=>s+f.importe_pendiente,0) : p.vencida;
+    const showVig  = provEstab!=='all' ? filtFacts.filter(f=>!f.vencida).reduce((s,f)=>s+f.importe_pendiente,0) : p.vigente;
+    const showPct  = showPend>0?showVenc/showPend:0;
+
+    const tr=document.createElement('tr');
+    tr.className='prov-row'; tr.id='row-'+pid;
+    tr.onclick=()=>toggleDetail(pid, p.proveedor, provEstab);
+
+    tr.innerHTML=`
+      <td>
+        <div class="prov-name">
+          <span class="expand-arrow">▶</span>
+          <span>${p.proveedor}</span>
+        </div>
+      </td>
+      <td>${fmtFull(showPend)}</td>
+      <td>${showVenc>0?'<span style="color:var(--rd);font-weight:600">'+fmtFull(showVenc)+'</span>':'<span class="nm">—</span>'}</td>
+      <td>
+        <div class="ratio-bar">
+          <div class="ratio-track"><div class="ratio-fill" style="width:${(showPct*100).toFixed(1)}%;background:${showPct>0.8?'var(--rd)':showPct>0.5?'#fb923c':'var(--am)'}"></div></div>
+          <span class="ratio-pct" style="color:${showPct>0.8?'var(--rd)':showPct>0.5?'#fb923c':'var(--vd)'}">${(showPct*100).toFixed(0)}%</span>
+        </div>
+      </td>
+      <td>${showVig>0?'<span style="color:var(--vd)">'+fmtFull(showVig)+'</span>':'<span class="nm">—</span>'}</td>
+      <td>${estabBadge(p.establecimientos)}</td>
+      <td>
+        <div style="display:flex;gap:3px;justify-content:flex-end;flex-wrap:wrap">
+          ${p.d0_30>0?'<span class="badge bvd" title="0-30d: '+fmtFull(p.d0_30)+'">0–30</span>':''}
+          ${p.d30_60>0?'<span class="badge bam" title="30-60d: '+fmtFull(p.d30_60)+'">30–60</span>':''}
+          ${p.d60_90>0?'<span class="badge" style="background:rgba(251,146,60,.12);color:#fb923c;border:1px solid rgba(251,146,60,.3)" title="60-90d: '+fmtFull(p.d60_90)+'">60–90</span>':''}
+          ${p.d90_mas>0?'<span class="badge brd" title="+90d: '+fmtFull(p.d90_mas)+'">+90</span>':''}
+          ${p.d0_30===0&&p.d30_60===0&&p.d60_90===0&&p.d90_mas===0?'<span class="nm">—</span>':''}
+        </div>
+      </td>
+      <td><span style="font-family:'Passion One',sans-serif;font-size:14px;color:#fff">${filtFacts.length}</span></td>
+    `;
+    tbody.appendChild(tr);
+
+    // Detail row
+    const dtr=document.createElement('tr'); dtr.className='detail-row'; dtr.id='detail-'+pid;
+    const dtd=document.createElement('td'); dtd.colSpan=8;
+    dtd.innerHTML='<div class="detail-inner">'+buildInvTable(filtFacts)+'</div>';
+    dtr.appendChild(dtd); tbody.appendChild(dtr);
+  });
+
+  const totPend=data.reduce((s,p)=>s+(provEstab!=='all'?(provEstabAmts[p.proveedor]?.[provEstab]||0):p.pendiente),0);
+  const totVenc=data.reduce((s,p)=>s+(provEstab!=='all'?D.facturas.filter(f=>f.proveedor===p.proveedor&&f.establecimiento===provEstab&&f.vencida).reduce((a,f)=>a+f.importe_pendiente,0):p.vencida),0);
+  const totVig =data.reduce((s,p)=>s+(provEstab!=='all'?D.facturas.filter(f=>f.proveedor===p.proveedor&&f.establecimiento===provEstab&&!f.vencida).reduce((a,f)=>a+f.importe_pendiente,0):p.vigente),0);
+  tfoot.innerHTML=`<tr class="total-row">
+    <td>TOTAL (${data.length} proveedores${provEstab!=='all'?' · '+(ESTAB_META[provEstab]?.label||provEstab):''})</td>
+    <td>${fmtFull(totPend)}</td>
+    <td>${fmtFull(totVenc)}</td>
+    <td>${totPend>0?(totVenc/totPend*100).toFixed(1)+'%':'—'}</td>
+    <td>${fmtFull(totVig)}</td>
+    <td></td><td></td><td></td>
+  </tr>`;
+}
+
+function buildInvTable(facts){
+  if(!facts.length) return '<span class="nm" style="padding:8px">Sin facturas</span>';
+  const sorted=[...facts].sort((a,b)=>b.dias_vencida-a.dias_vencida||a.fecha.localeCompare(b.fecha));
+  const rows=sorted.map(f=>{
+    let stateEl;
+    if(f.vencida){
+      stateEl=`<span class="ov-bad">🔴 +${f.dias_vencida}d vencida</span>`;
+    } else {
+      const dt=daysTill(f.fecha_vencimiento);
+      stateEl=dt<=3?`<span class="ov-soon">⚠️ vence en ${dt}d</span>`:`<span class="ov-ok">✅ vence ${fmtDate(f.fecha_vencimiento)}</span>`;
+    }
+    const em=ESTAB_META[f.establecimiento||'compartido']||ESTAB_META.compartido;
+    return `<tr>
+      <td>${fmtDate(f.fecha)}</td>
+      <td style="text-align:left;color:${em.color};font-size:10px">${em.icon} ${em.label}</td>
+      <td style="text-align:left;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${f.serie}">${f.serie}</td>
+      <td style="text-align:left;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mt)" title="${f.su_doc||''}">${f.su_doc||'—'}</td>
+      <td style="color:#fff;font-weight:600">${fmtFull(f.importe_pendiente)}</td>
+      <td>${fmtDate(f.fecha_vencimiento)}</td>
+      <td>${stateEl}</td>
+    </tr>`;
+  }).join('');
+  const total=facts.reduce((s,f)=>s+f.importe_pendiente,0);
+  return `<table class="inv-tbl">
+    <thead><tr><th>Fecha</th><th style="text-align:left">Sucursal</th><th style="text-align:left">Serie</th><th style="text-align:left">Su Doc</th><th>Importe</th><th>Vencimiento</th><th>Estado</th></tr></thead>
+    <tbody>${rows}</tbody>
+    <tfoot><tr><td colspan="4" style="text-align:right;color:var(--mt);font-family:'Passion One',sans-serif;letter-spacing:1px">SUBTOTAL</td><td style="color:var(--am);font-family:'Passion One',sans-serif">${fmtFull(total)}</td><td colspan="2"></td></tr></tfoot>
+  </table>`;
+}
+
+function toggleDetail(pid, provName, filterEstab){
+  const row=$('row-'+pid), drow=$('detail-'+pid);
+  const isOpen=drow.classList.contains('visible');
+  document.querySelectorAll('.detail-row.visible').forEach(r=>r.classList.remove('visible'));
+  document.querySelectorAll('.prov-row.expanded').forEach(r=>r.classList.remove('expanded'));
+  if(!isOpen){
+    drow.classList.add('visible'); row.classList.add('expanded');
+    drow.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+}
+
+// ── Invoice table ─────────────────────────────────────────────────────────────
+let factFilter  = 'all';
+let factEstab   = 'all';
+let factSortCol = 'dias_vencida';
+let factSortDir = -1;
+
+function setFiltFact(f, btn, group){
+  if(group==='estado'){
+    factFilter=f;
+    document.querySelectorAll('#panel-facturas .fbtn:not(.e-lp-btn):not(.e-cd-btn):not(.e-cp-btn)').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  } else {
+    factEstab = factEstab===f ? 'all' : f;
+    document.querySelectorAll('#panel-facturas .e-lp-btn,#panel-facturas .e-cd-btn,#panel-facturas .e-cp-btn').forEach(b=>b.classList.remove('active'));
+    if(factEstab!=='all') btn.classList.add('active');
+  }
+  renderFactTable();
+}
+function sortFact(col){
+  if(factSortCol===col) factSortDir*=-1; else {factSortCol=col;factSortDir=-1;}
+  renderFactTable();
+}
+
+function renderFactTable(){
+  const search=$('fact-search').value.toLowerCase();
+  let data=[...D.facturas];
+  if(factFilter==='vencida') data=data.filter(f=>f.vencida);
+  if(factFilter==='vigente') data=data.filter(f=>!f.vencida);
+  if(factFilter==='soon')    data=data.filter(f=>!f.vencida&&daysTill(f.fecha_vencimiento)<=7);
+  if(factEstab!=='all')      data=data.filter(f=>(f.establecimiento||'compartido')===factEstab);
+  if(search) data=data.filter(f=>f.proveedor.toLowerCase().includes(search)||f.serie.toLowerCase().includes(search));
+  data.sort((a,b)=>{
+    let va=a[factSortCol]||0,vb=b[factSortCol]||0;
+    if(typeof va==='string') return va.localeCompare(vb)*factSortDir;
+    return (vb-va)*factSortDir;
+  });
+
+  $('fact-count').textContent=data.length+' factura'+(data.length!==1?'s':'');
+  const tbody=$('fact-tbody');
+  tbody.innerHTML=data.map(f=>{
+    const em=ESTAB_META[f.establecimiento||'compartido']||ESTAB_META.compartido;
+    let stateEl;
+    if(f.vencida){
+      const cls=f.dias_vencida>90?'var(--rd)':f.dias_vencida>30?'var(--rd)':'#fb923c';
+      stateEl=`<span style="color:${cls}">🔴 +${f.dias_vencida}d</span>`;
+    } else {
+      const dt=daysTill(f.fecha_vencimiento);
+      stateEl=dt<=3?`<span style="color:var(--am)">⚠️ ${dt}d</span>`:`<span style="color:var(--vd)">✅ ok</span>`;
+    }
+    return `<tr>
+      <td>${f.proveedor}</td>
+      <td style="text-align:center"><span class="ebadge ${em.cls}" style="font-size:9px;padding:1px 5px">${em.icon} ${em.label}</span></td>
+      <td>${fmtDate(f.fecha)}</td>
+      <td style="color:#fff;font-weight:600">${fmtFull(f.importe_pendiente)}</td>
+      <td style="color:var(--mt);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${f.serie}">${f.serie}</td>
+      <td>${fmtDate(f.fecha_vencimiento)}</td>
+      <td>${stateEl}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Tab switch ────────────────────────────────────────────────────────────────
+function showTab(id){
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    const panels=['resumen','proveedores','facturas'];
+    t.classList.toggle('active',panels[i]===id);
+  });
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  $('panel-'+id).classList.add('active');
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+renderProvTable();
+renderFactTable();
+</script>
+</body>
+</html>
