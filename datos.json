@@ -1,5 +1,5 @@
 {
-  "generado": "2026-12-18T14:21:06",
+  "generado": "2026-12-18T14:27:02",
   "meses": {
     "enero2026": {
       "label": "Enero 2026",
@@ -2329,6 +2329,7 @@
         2,
         2
       ],
+      "rango": "Dic 1-17",
       "ciudad": {
         "burgers": {
           "Crispy Bliss": 333,

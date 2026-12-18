@@ -337,7 +337,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 // ##MESES_DATA_START##
 const MESES = {
       enero2026: {
-        label: 'Enero 2026', dias: 31, diasCount: [4, 4, 4, 5, 5, 5, 4],
+        label: 'Enero 2026', rango: null, dias: 31, diasCount: [4, 4, 4, 5, 5, 5, 4],
         ciudad: {
           burgers: {'Crispy Bliss':822, 'Gollum Signature':644, 'John Bacon':513, 'Cheese Burger':226, 'Burnin Joe':123, 'Sweet Alabama':193, 'L.A Americana':309, 'Joven':34, 'Biggie':82, 'Denver':11},
           jr:1227, doble:1502, xl:228, total:2957,
@@ -370,7 +370,7 @@ const MESES = {
         }
       },
       febrero2026: {
-        label: 'Febrero 2026', dias: 28, diasCount: [4, 4, 4, 4, 4, 4, 4],
+        label: 'Febrero 2026', rango: null, dias: 28, diasCount: [4, 4, 4, 4, 4, 4, 4],
         ciudad: {
           burgers: {'Crispy Bliss':674, 'Gollum Signature':550, 'John Bacon':428, 'Cheese Burger':157, 'Sweet Alabama':160, 'Burnin Joe':113, 'L.A Americana':241, 'Biggie':62, 'Joven':64, 'Denver':7},
           jr:1087, doble:1218, xl:151, total:2456,
@@ -403,7 +403,7 @@ const MESES = {
         }
       },
       marzo2026: {
-        label: 'Marzo 2026', dias: 31, diasCount: [5, 5, 4, 4, 4, 4, 5],
+        label: 'Marzo 2026', rango: null, dias: 31, diasCount: [5, 5, 4, 4, 4, 4, 5],
         ciudad: {
           burgers: {'Crispy Bliss':847, 'Gollum Signature':698, 'John Bacon':559, 'L.A Americana':391, 'Cheese Burger':286, 'PROMO CHEESE BURGER PEYA':191, 'Sweet Alabama':186, 'Burnin Joe':142, 'Biggie':97, 'Denver':6},
           jr:1336, doble:1641, xl:162, total:3403,
@@ -439,7 +439,7 @@ const MESES = {
         }
       },
       abril2026: {
-        label: 'Abril 2026', dias: 30, diasCount: [4, 4, 5, 5, 4, 4, 4],
+        label: 'Abril 2026', rango: null, dias: 30, diasCount: [4, 4, 5, 5, 4, 4, 4],
         ciudad: {
           burgers: {'Crispy Bliss':905, 'Gollum Signature':691, 'John Bacon':506, 'L.A Americana':404, 'Cheese Burger':272, 'Sweet Alabama':160, 'Burnin Joe':159, 'Hot Honey Ranch':93, 'Biggie':90, 'Denver':13, '7th Street':1},
           jr:1294, doble:1721, xl:169, total:3294,
@@ -475,7 +475,7 @@ const MESES = {
         }
       },
       mayo2026: {
-        label: 'Mayo 2026', dias: 31, diasCount: [4, 4, 4, 4, 5, 5, 5],
+        label: 'Mayo 2026', rango: null, dias: 31, diasCount: [4, 4, 4, 4, 5, 5, 5],
         ciudad: {
           burgers: {'Crispy Bliss':1063, 'Gollum Signature':783, 'John Bacon':467, 'L.A Americana':408, 'Cheese Burger':325, 'Sweet Alabama':187, 'Burnin Joe':147, '7th Street':136, 'Biggie':101, 'Denver':14, 'Hot Honey Ranch':2},
           jr:1295, doble:1914, xl:193, total:3633,
@@ -511,7 +511,7 @@ const MESES = {
         }
       },
       junio2026: {
-        label: 'Junio 2026', dias: 30, diasCount: [5, 5, 4, 4, 4, 4, 4],
+        label: 'Junio 2026', rango: null, dias: 30, diasCount: [5, 5, 4, 4, 4, 4, 4],
         ciudad: {
           burgers: {'Crispy Bliss':762, 'Gollum Signature':630, 'John Bacon':398, 'L.A Americana':354, 'BURGER EMMY':252, 'Cheese Burger':237, 'Sweet Alabama':163, 'Burnin Joe':124, 'Biggie':104, 'PROMO GOLLUM JR (SIN PAPAS) PEYA':30, 'Denver':18},
           jr:1150, doble:1586, xl:152, total:3072,
@@ -547,7 +547,7 @@ const MESES = {
         }
       },
       julio2026: {
-        label: 'Julio 2026', dias: 31, diasCount: [4, 4, 5, 5, 5, 4, 4],
+        label: 'Julio 2026', rango: null, dias: 31, diasCount: [4, 4, 5, 5, 5, 4, 4],
         ciudad: {
           burgers: {'Crispy Bliss':831, 'Gollum Signature':599, 'John Bacon':441, 'L.A Americana':381, 'BURGER BLUE VELVET':317, 'Sweet Alabama':253, 'Cheese Burger':213, 'Biggie':125, 'Burnin Joe':78, 'PROMO GOLLUM JR (SIN PAPAS) PEYA':42, 'Tuki Gollum Jr $10.000':32, 'Denver':24, 'BURGER EMMY':9, 'BURGER SMASH TASTY':1},
           jr:1250, doble:1780, xl:75, total:3346,
@@ -583,7 +583,7 @@ const MESES = {
         }
       },
       agosto2026: {
-        label: 'Agosto 2026', dias: 31, diasCount: [5, 4, 4, 4, 4, 5, 5],
+        label: 'Agosto 2026', rango: null, dias: 31, diasCount: [5, 4, 4, 4, 4, 5, 5],
         ciudad: {
           burgers: {'Crispy Bliss':891, 'Gollum Signature':569, 'John Bacon':472, 'BURGER SMASH TASTY':356, 'L.A Americana':335, 'Sweet Alabama':265, 'Cheese Burger':256, 'Biggie':105, 'BURGER BLUE VELVET':38, 'PROMO GOLLUM JR (SIN PAPAS) PEYA':36, 'Denver':28, 'PROMO CHEESE BURGER DAY':4, 'PROMO 1 CHEESE JR + JUGUETE BACON':3},
           jr:1240, doble:1810, xl:104, total:3358,
@@ -619,7 +619,7 @@ const MESES = {
         }
       },
       septiembre2026: {
-        label: 'Septiembre 2026', dias: 30, diasCount: [4, 5, 5, 4, 4, 4, 4],
+        label: 'Septiembre 2026', rango: null, dias: 30, diasCount: [4, 5, 5, 4, 4, 4, 4],
         ciudad: {
           burgers: {'Crispy Bliss':676, 'L.A Americana':618, 'Gollum Signature':483, 'John Bacon':421, 'Cheese Burger':349, 'Chimi BR':295, 'Sweet Alabama':208, 'PROMO CHEESE BURGER DAY':133, 'Biggie':109, 'Denver':28, 'BURGER SMASH TASTY':19, 'PROMO GOLLUM JR (SIN PAPAS) PEYA':10, 'BURGER BLUE VELVET':1},
           jr:1513, doble:1572, xl:70, total:3350,
@@ -655,7 +655,7 @@ const MESES = {
         }
       },
       octubre2026: {
-        label: 'Octubre 2026', dias: 31, diasCount: [4, 4, 4, 5, 5, 5, 4],
+        label: 'Octubre 2026', rango: null, dias: 31, diasCount: [4, 4, 4, 5, 5, 5, 4],
         ciudad: {
           burgers: {'Crispy Bliss':512, 'Fat Fil A':347, 'John Bacon':342, 'Gollum Signature':339, 'L.A Americana':296, 'Cheese Burger':244, 'Sweet Alabama':121, 'Biggie':116, 'Chimi BR':25, 'Denver':17},
           jr:976, doble:1162, xl:47, total:2359,
@@ -691,7 +691,7 @@ const MESES = {
         }
       },
       noviembre2026: {
-        label: 'Noviembre 2026', dias: 30, diasCount: [5, 4, 4, 4, 4, 4, 5],
+        label: 'Noviembre 2026', rango: null, dias: 30, diasCount: [5, 4, 4, 4, 4, 4, 5],
         ciudad: {
           burgers: {'Crispy Bliss':679, 'Gollum Signature':473, 'John Bacon':406, 'L.A Americana':321, 'Cheese Burger':264, 'Sweet Alabama':121, 'La Mantequish':85, 'Biggie':73, 'Denver':17, 'Fat Fil A':3},
           jr:1006, doble:1255, xl:49, total:2442,
@@ -727,7 +727,7 @@ const MESES = {
         }
       },
       diciembre2026: {
-        label: 'Diciembre 2026', dias: 17, diasCount: [2, 3, 3, 3, 2, 2, 2],
+        label: 'Diciembre 2026', rango: 'Dic 1-17', dias: 17, diasCount: [2, 3, 3, 3, 2, 2, 2],
         ciudad: {
           burgers: {'Crispy Bliss':333, 'Gollum Signature':305, 'Ember':249, 'L.A Americana':201, 'John Bacon':183, 'Cheese Burger':153, 'Sweet Alabama':79, 'Biggie':55, 'BURGER HAWAIANA GARDENIA':23, 'BURGER FRANCESA GARDENIA':14, 'BURGER MEDIO ORIENTE GARDENIA':13, 'Denver':4, 'La Mantequish':3},
           jr:683, doble:832, xl:25, total:1615,
@@ -1688,7 +1688,7 @@ function changeMes(key){
 function init(){
   const mesBar = document.getElementById('mesBar');
   mesBar.innerHTML = Object.entries(MESES).map(([key,m])=>
-    `<button class="mes-btn${key===currentMes?' active':''}" data-mes="${key}" onclick="changeMes('${key}')">${m.label}</button>`
+    `<button class="mes-btn${key===currentMes?' active':''}" data-mes="${key}" onclick="changeMes('${key}')">${m.rango||m.label}</button>`
   ).join('') + `<button class="mes-btn mes-anual-btn" id="mes-anual-btn" onclick="switchToAnual()">📈 Anual</button>`;
   buildCalendar(MESES[currentMes]);
   updateKPIs();
