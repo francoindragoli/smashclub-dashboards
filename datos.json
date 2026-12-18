@@ -1,5 +1,5 @@
 {
-  "generado": "2026-12-15T17:33:11",
+  "generado": "2026-12-18T14:10:13",
   "meses": {
     "enero2026": {
       "label": "Enero 2026",
@@ -2319,12 +2319,12 @@
     },
     "diciembre2026": {
       "label": "Diciembre 2026",
-      "dias": 14,
+      "dias": 17,
       "diasCount": [
         2,
-        2,
-        2,
-        2,
+        3,
+        3,
+        3,
         2,
         2,
         2
