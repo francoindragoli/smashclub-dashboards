@@ -67,24 +67,26 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .no-data{text-align:center;color:#ccc;font-size:13px;padding:28px 0}
 .footer{text-align:center;padding:24px;color:#bbb;font-size:11px}
 
-/* ── CALENDARIO DIARIO ── */
+/* ── CALENDARIO FILTRO ── */
 .cal-section{background:var(--card);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 5px rgba(0,0,0,.07)}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
-.cal-dow{text-align:center;font-size:9px;font-weight:700;text-transform:uppercase;color:#aaa;padding-bottom:4px;letter-spacing:.5px}
-.cal-day{background:#f9f9fb;border-radius:8px;padding:6px 4px 4px;text-align:center;cursor:pointer;transition:.15s;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;border:1.5px solid transparent;position:relative;overflow:hidden}
-.cal-day:hover{border-color:var(--purple);background:#f0eefb}
-.cal-day.cal-active{border-color:var(--yellow)!important;background:#fffae8!important}
-.cal-day.cal-empty{background:transparent;cursor:default;pointer-events:none}
-.cal-dn{font-size:12px;font-weight:800;color:#333;line-height:1}
-.cal-vt{font-size:9px;color:#888;margin-top:2px;line-height:1}
-.cal-bar{height:4px;border-radius:2px;width:80%;margin-top:4px;background:linear-gradient(90deg,var(--purple),var(--yellow))}
-.cal-snap{background:var(--card);border:2px solid var(--yellow);border-radius:12px;padding:14px 16px;margin-top:10px;display:none}
-.cal-snap-title{font-family:'Passion One',sans-serif;font-size:14px;color:var(--purple);letter-spacing:1px;margin-bottom:10px}
-.cal-snap-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-@media(min-width:400px){.cal-snap-grid{grid-template-columns:repeat(4,1fr)}}
-.cal-snap-kpi{text-align:center;background:#f8f8fc;border-radius:8px;padding:10px 6px}
-.cal-snap-v{font-family:'Passion One',sans-serif;font-size:18px;color:var(--purple);line-height:1}
-.cal-snap-l{font-size:9px;color:#aaa;margin-top:3px;text-transform:uppercase;letter-spacing:.5px}
+.cal-top-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;margin-bottom:4px}
+.cal-mes-btn{background:#f0eefb;color:var(--purple);border:1.5px solid var(--purple);border-radius:14px;padding:5px 14px;font-size:11px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.cal-mes-btn.active{background:var(--purple);color:#fff}
+.cal-range-lbl{font-size:11px;color:#666;font-weight:700;flex:1}
+.cal-clear-btn{background:var(--yellow);color:var(--purple);border:none;border-radius:14px;padding:5px 12px;font-size:11px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent;display:none}
+.cal-hint{font-size:10px;color:#aaa;margin-top:2px;font-style:italic}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:8px}
+.cal-dow{text-align:center;font-size:9px;font-weight:700;text-transform:uppercase;color:#aaa;padding-bottom:3px;letter-spacing:.5px}
+.cal-day{background:#f4f4f8;border-radius:7px;padding:5px 3px 4px;text-align:center;cursor:pointer;transition:.12s;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;border:1.5px solid transparent;user-select:none;-webkit-tap-highlight-color:transparent}
+.cal-day:hover{border-color:var(--purple)!important;filter:brightness(1.07)}
+.cal-day.cal-empty{background:transparent;cursor:default;pointer-events:none;border:none}
+.cal-day.cal-in-range{outline:none;border-color:rgba(246,208,30,.7)!important;background:rgba(246,208,30,.22)!important}
+.cal-day.cal-range-anchor,.cal-day.cal-range-end{border-color:var(--yellow)!important;background:rgba(246,208,30,.55)!important;box-shadow:0 0 0 2px var(--yellow)}
+.cal-day.cal-dimmed{opacity:.35}
+.cal-dn{font-size:11px;font-weight:800;color:#333;line-height:1}
+.cal-vt{font-size:8.5px;color:#888;margin-top:2px;line-height:1}
+.cal-bar{height:3px;border-radius:2px;width:75%;margin-top:3px;background:linear-gradient(90deg,var(--purple),var(--yellow))}
+.cal-range-note{font-size:10px;color:#aaa;font-style:italic;margin-top:6px;text-align:center}
 
 /* ── TENDENCIAS ── */
 .trend{font-size:11px;font-weight:700;margin-top:3px}
@@ -139,12 +141,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 <!-- ── CIUDAD ── -->
 <div class="tab-pane active" id="tab-ciudad">
   <div class="cal-section" id="c-cal-section">
-    <div class="stitle">Venta por día</div>
-    <div class="cal-grid" id="c-cal-grid"></div>
-    <div class="cal-snap" id="c-cal-snap">
-      <div class="cal-snap-title" id="c-cal-snap-title"></div>
-      <div class="cal-snap-grid" id="c-cal-snap-grid"></div>
+    <div class="stitle">Filtro por fecha</div>
+    <div class="cal-top-bar">
+      <button class="cal-mes-btn active" id="c-cal-mes-btn" onclick="clearCalRange()">Mes completo</button>
+      <span class="cal-range-lbl" id="c-cal-range-lbl"></span>
+      <button class="cal-clear-btn" id="c-cal-clear-btn" onclick="clearCalRange()">✕ Limpiar</button>
     </div>
+    <div class="cal-hint" id="c-cal-hint">Tocá un día para seleccionarlo, luego otro para definir el rango</div>
+    <div class="cal-grid" id="c-cal-grid"></div>
+    <div class="cal-range-note" id="c-cal-note" style="display:none"></div>
   </div>
   <div class="section">
     <div class="stitle">Burgers más vendidas</div>
@@ -208,12 +213,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 <!-- ── LA PUNTILLA ── -->
 <div class="tab-pane" id="tab-puntilla">
   <div class="cal-section" id="p-cal-section">
-    <div class="stitle">Venta por día</div>
-    <div class="cal-grid" id="p-cal-grid"></div>
-    <div class="cal-snap" id="p-cal-snap">
-      <div class="cal-snap-title" id="p-cal-snap-title"></div>
-      <div class="cal-snap-grid" id="p-cal-snap-grid"></div>
+    <div class="stitle">Filtro por fecha</div>
+    <div class="cal-top-bar">
+      <button class="cal-mes-btn active" id="p-cal-mes-btn" onclick="clearCalRange()">Mes completo</button>
+      <span class="cal-range-lbl" id="p-cal-range-lbl"></span>
+      <button class="cal-clear-btn" id="p-cal-clear-btn" onclick="clearCalRange()">✕ Limpiar</button>
     </div>
+    <div class="cal-hint" id="p-cal-hint">Tocá un día para seleccionarlo, luego otro para definir el rango</div>
+    <div class="cal-grid" id="p-cal-grid"></div>
+    <div class="cal-range-note" id="p-cal-note" style="display:none"></div>
   </div>
   <div class="section">
     <div class="stitle">Burgers más vendidas</div>
@@ -826,6 +834,8 @@ let currentTab = 'ciudad';
 let currentSnap = null;   // null = última snapshot (datos principales)
 let charts = {};
 let evolView = 'cons';
+let calRange = null;        // {from, to} días del mes o null = mes completo
+let calRangeAnchor = null;  // primer día clickeado (pending segundo click)
 
 // ── Calendar / Period helpers ─────────────────────────────────────────────────
 const MESES_NUM = {enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,septiembre:9,octubre:10,noviembre:11,diciembre:12};
@@ -1147,10 +1157,47 @@ function updateKPIs(){
   const m=MESES[currentMes], prevM=getPrevMes();
   const snapData=getActiveSnapData(m);
   const c=snapData.ciudad, p=snapData.puntilla;
-  const activeDias=snapData.dias;  // días del período activo (snap o mes completo)
+  let activeDias=snapData.dias;
   let totalB,totalV,totalDocs,tabLabel,prevV=0,prevB=0,prevTicketVal=0;
 
   const tab=(currentTab==='evol')?'cons':currentTab;
+
+  // ── Filtro de rango de calendario ──
+  if (calRange) {
+    const { from, to } = calRange;
+    activeDias = to - from + 1;
+    if (tab === 'ciudad') {
+      const rk = computeRangeKPIs('ciudad', from, to);
+      if (rk) { totalB = rk.total; totalV = rk.ventaTotal; totalDocs = rk.totalDocs; }
+      tabLabel = '📍 Ciudad';
+    } else if (tab === 'puntilla') {
+      const rk = computeRangeKPIs('puntilla', from, to);
+      if (rk) { totalB = rk.total; totalV = rk.ventaTotal; totalDocs = rk.totalDocs; }
+      tabLabel = '📍 La Puntilla';
+    } else {
+      const rkC = computeRangeKPIs('ciudad', from, to) || {};
+      const rkP = computeRangeKPIs('puntilla', from, to) || {};
+      totalB = (rkC.total||0) + (rkP.total||0);
+      totalV = (rkC.ventaTotal||0) + (rkP.ventaTotal||0);
+      totalDocs = (rkC.totalDocs||0) + (rkP.totalDocs||0);
+      tabLabel = '📍 Ambos locales';
+    }
+    totalB = totalB || 0; totalV = totalV || 0; totalDocs = totalDocs || 0;
+    const ticket = totalDocs > 0 ? Math.round(totalV/totalDocs) : (totalB > 0 ? Math.round(totalV/totalB) : 0);
+    const factDia = activeDias > 0 ? Math.round(totalV/activeDias) : 0;
+    const MES_SHORT=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+    const mesShort = (()=>{ const my=getMesYear(currentMes); return my?MES_SHORT[my.mes-1]:''; })();
+    const periodoLabel = from === to ? `Día ${from} de ${mesShort}` : `${from}–${to} de ${mesShort} (${activeDias}d)`;
+    document.getElementById('kpis').innerHTML=`
+      <div class="kpi g"><div class="kv">${fmt(totalV)}</div><div class="kl">Facturación ${periodoLabel}</div></div>
+      <div class="kpi y"><div class="kv">${fmt(factDia)}</div><div class="kl">Facturación / día</div></div>
+      <div class="kpi"><div class="kv">${fmt(ticket)}</div><div class="kl">${totalDocs>0?'Ticket promedio':'Precio prom/burger'}</div></div>
+      <div class="kpi"><div class="kv">${fmtN(totalB)}</div><div class="kl">Burgers totales</div></div>
+      <div class="kpi wide g"><div class="kv">${activeDias>0?Math.round(totalB/activeDias):0}</div><div class="kl">Burgers / día</div></div>
+    `;
+    document.getElementById('footer-info').textContent=`Smash Club · Mendoza · ${m.label} · ${periodoLabel} · ${tabLabel}`;
+    return;
+  }
 
   if(tab==='ciudad'){
     totalB=c.total; totalV=c.ventaTotal; totalDocs=c.totalDocs||0; tabLabel='📍 Ciudad';
@@ -1168,31 +1215,21 @@ function updateKPIs(){
       prevTicketVal=pD>0?Math.round(prevV/pD):Math.round(prevV/prevB); }
   }
 
-  // Mismo-período adjustment: prorate previous month's cumulative metrics
-  // by the ratio of active days to previous-month total days.
-  // Ticket promedio (an average, not a cumulative) is NOT adjusted.
   if(prevM && prevM.dias > 0){
     const dayRatio = activeDias / prevM.dias;
     prevV = Math.round(prevV * dayRatio);
     prevB = Math.round(prevB * dayRatio);
   }
 
-  // Detect differential mode (specific calendar period selected)
   const isDiff = snapData._isDiff || false;
-
-  // Only treat as "snap active" for partial periods (not the latest/full-month snap).
-  // This preserves diasLaborales behavior when viewing the full period.
   const latestSnapDay = m.snaps ? Math.max(...Object.keys(m.snaps).map(Number)) : m.dias;
   const isPartialSnap = !isDiff && currentSnap && m.snaps && m.snaps[currentSnap] && (activeDias < latestSnapDay);
-
-  // diasRef: differential/partial → activeDias; full period → diasLaborales if available.
   const diasRef = (isDiff || isPartialSnap) ? activeDias :
     (tab==='ciudad'?(c.diasLaborales||activeDias):tab==='puntilla'?(p.diasLaborales||activeDias):activeDias);
   const ticket=totalDocs>0?Math.round(totalV/totalDocs):Math.round(totalV/totalB);
   const factDia=Math.round(totalV/diasRef);
   const ticketLabel=totalDocs>0?'Ticket promedio':'Precio prom/burger';
 
-  // Period label
   const MES_SHORT=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
   const mesShort=(()=>{ const my=getMesYear(currentMes); return my?MES_SHORT[my.mes-1]:''; })();
   const periodoLabel = isDiff
@@ -1202,7 +1239,6 @@ function updateKPIs(){
     : isPartialSnap ? `1–${activeDias} de ${m.dias}`
     : `${activeDias} días`;
 
-  // Suppress trend badges in differential mode (partial-period vs full-month comparisons mislead)
   const pV = isDiff ? 0 : prevV, pB = isDiff ? 0 : prevB, pT = isDiff ? 0 : prevTicketVal;
   document.getElementById('kpis').innerHTML=`
     <div class="kpi g"><div class="kv">${fmt(totalV)}</div><div class="kl">Facturación total</div>${trendBadge(totalV,pV)}</div>
@@ -1217,7 +1253,31 @@ function updateKPIs(){
 // ═══════════════════════════════════════════════════════
 // TAB BUILDERS
 // ═══════════════════════════════════════════════════════
-// ── Calendario diario ──────────────────────────────────────────────────────
+// ── Calendario filtro por rango ────────────────────────────────────────────
+
+function computeRangeKPIs(localKey, from, to) {
+  const diasData = MESES[currentMes]?.[localKey]?.diasData;
+  if (!diasData) return null;
+  let v = 0, docs = 0, b = 0;
+  for (const d of diasData) {
+    if (d.d >= from && d.d <= to) { v += d.v; docs += d.docs; b += d.b; }
+  }
+  return { ventaTotal: v, totalDocs: docs, total: b,
+    ticketPromedio: docs > 0 ? Math.round(v / docs) : 0,
+    dias: to - from + 1 };
+}
+
+function computeRangeVentaDias(diasData, from, to, year, mes) {
+  const ventas = [0,0,0,0,0,0,0], counts = [0,0,0,0,0,0,0];
+  for (const d of diasData) {
+    if (d.d >= from && d.d <= to) {
+      const dow = (new Date(year, mes - 1, d.d).getDay() + 6) % 7;
+      ventas[dow] += d.v; counts[dow]++;
+    }
+  }
+  return ventas.map((v, i) => counts[i] > 0 ? v / counts[i] / 1e6 : 0);
+}
+
 function buildDiasCalendar(localKey, prefix) {
   const mesData = MESES[currentMes];
   const loc = mesData && mesData[localKey];
@@ -1230,59 +1290,139 @@ function buildDiasCalendar(localKey, prefix) {
   const my = getMesYear(currentMes);
   if (!my) return;
   const { year, mes } = my;
-  const firstDow = (new Date(year, mes - 1, 1).getDay() + 6) % 7; // 0=Lun
+  const firstDow = (new Date(year, mes - 1, 1).getDay() + 6) % 7;
 
   const byDay = {};
   let maxV = 0, minV = Infinity;
-  diasData.forEach(d => {
-    byDay[d.d] = d;
-    if (d.v > maxV) maxV = d.v;
-    if (d.v < minV) minV = d.v;
-  });
+  diasData.forEach(d => { byDay[d.d] = d; if (d.v > maxV) maxV = d.v; if (d.v < minV) minV = d.v; });
   const range = maxV - minV || 1;
+  const lastDay = Math.max(...diasData.map(d => d.d));
 
   const DOW = ['Lu','Ma','Mi','Ju','Vi','Sá','Do'];
-  const lastDay = Math.max(...diasData.map(d => d.d));
   let html = DOW.map(d => `<div class="cal-dow">${d}</div>`).join('');
   for (let i = 0; i < firstDow; i++) html += '<div class="cal-day cal-empty"></div>';
+
   for (let d = 1; d <= lastDay; d++) {
     const data = byDay[d];
     if (!data) { html += '<div class="cal-day cal-empty"></div>'; continue; }
     const pct = (data.v - minV) / range;
-    const alpha = (0.08 + pct * 0.55).toFixed(2);
-    const textDark = pct > 0.55;
+    const alpha = (0.07 + pct * 0.5).toFixed(2);
+    const textDark = pct > 0.52;
     const vc = textDark ? '#fff' : '#333';
-    const vs = textDark ? 'rgba(255,255,255,.75)' : '#888';
-    const vFmt = data.v >= 1000000
-      ? '$' + (data.v / 1000000).toFixed(1) + 'M'
-      : '$' + Math.round(data.v / 1000) + 'K';
-    html += `<div class="cal-day" style="background:rgba(65,45,125,${alpha})" ` +
-      `data-d="${d}" onclick="showDaySnap(${d},'${localKey}','${prefix}')">` +
+    const vs = textDark ? 'rgba(255,255,255,.7)' : '#888';
+    const vFmt = data.v >= 1e6 ? '$' + (data.v/1e6).toFixed(1) + 'M' : '$' + Math.round(data.v/1000) + 'K';
+
+    // Range classes
+    let cls = '';
+    const isAnchor = calRangeAnchor === d;
+    const inRange = calRange && d >= calRange.from && d <= calRange.to;
+    const isStart = calRange && d === calRange.from;
+    const isEnd   = calRange && d === calRange.to;
+    const dimmed  = calRange && (d < calRange.from || d > calRange.to);
+    if (isAnchor && !calRange) cls = ' cal-range-anchor';
+    else if (isStart || isEnd) cls = ' cal-range-end';
+    else if (inRange) cls = ' cal-in-range';
+    if (dimmed) cls += ' cal-dimmed';
+
+    html += `<div class="cal-day${cls}" style="background:rgba(65,45,125,${alpha})" ` +
+      `data-d="${d}" onclick="handleCalClick(${d},'${localKey}','${prefix}')">` +
       `<span class="cal-dn" style="color:${vc}">${d}</span>` +
       `<span class="cal-vt" style="color:${vs}">${vFmt}</span>` +
-      `<div class="cal-bar" style="opacity:${(0.3 + pct * 0.7).toFixed(2)}"></div></div>`;
+      `<div class="cal-bar" style="opacity:${(0.25+pct*.75).toFixed(2)}"></div></div>`;
   }
   document.getElementById(prefix + '-cal-grid').innerHTML = html;
-  document.getElementById(prefix + '-cal-snap').style.display = 'none';
+  updateCalRangeUI(prefix);
 }
 
-function showDaySnap(day, localKey, prefix) {
-  const loc = MESES[currentMes] && MESES[currentMes][localKey];
-  const data = loc && loc.diasData && loc.diasData.find(d => d.d === day);
-  if (!data) return;
-  document.querySelectorAll('#' + prefix + '-cal-grid .cal-day').forEach(el => el.classList.remove('cal-active'));
-  const el = document.querySelector('#' + prefix + '-cal-grid .cal-day[data-d="' + day + '"]');
-  if (el) el.classList.add('cal-active');
-  const ticket = data.docs > 0 ? Math.round(data.v / data.docs) : 0;
+function updateCalRangeUI(prefix) {
+  const hasRange = !!calRange;
+  const hasAnchor = calRangeAnchor !== null && !calRange;
   const MNAMES = ['','Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-  const mes = (getMesYear(currentMes) || {}).mes || 0;
-  document.getElementById(prefix + '-cal-snap-title').textContent = `${day} de ${MNAMES[mes]}`;
-  document.getElementById(prefix + '-cal-snap-grid').innerHTML =
-    `<div class="cal-snap-kpi"><div class="cal-snap-v">$${(data.v/1000000).toFixed(2)}M</div><div class="cal-snap-l">Venta</div></div>` +
-    `<div class="cal-snap-kpi"><div class="cal-snap-v">${data.docs}</div><div class="cal-snap-l">Tickets</div></div>` +
-    `<div class="cal-snap-kpi"><div class="cal-snap-v">$${(ticket/1000).toFixed(1)}K</div><div class="cal-snap-l">Ticket prom.</div></div>` +
-    `<div class="cal-snap-kpi"><div class="cal-snap-v">${data.b}</div><div class="cal-snap-l">Burgers</div></div>`;
-  document.getElementById(prefix + '-cal-snap').style.display = 'block';
+  const mes = (getMesYear(currentMes)||{}).mes || 0;
+  const mesBtn = document.getElementById(prefix + '-cal-mes-btn');
+  const lbl    = document.getElementById(prefix + '-cal-range-lbl');
+  const clrBtn = document.getElementById(prefix + '-cal-clear-btn');
+  const hint   = document.getElementById(prefix + '-cal-hint');
+  const note   = document.getElementById(prefix + '-cal-note');
+  if (mesBtn) mesBtn.classList.toggle('active', !hasRange && !hasAnchor);
+  if (clrBtn) clrBtn.style.display = hasRange ? '' : 'none';
+  if (hint)   hint.style.display = hasAnchor ? '' : 'none';
+  if (lbl) {
+    if (hasRange) {
+      const r = calRange;
+      lbl.textContent = r.from === r.to
+        ? `${r.from} de ${MNAMES[mes]}`
+        : `${r.from}–${r.to} de ${MNAMES[mes]} (${r.to - r.from + 1} días)`;
+    } else if (hasAnchor) {
+      lbl.textContent = `Desde el día ${calRangeAnchor}… tocá otro día`;
+    } else {
+      lbl.textContent = '';
+    }
+  }
+  if (note) {
+    if (hasRange) {
+      note.textContent = 'Burgers por tipo, tamaños y otros gráficos muestran el mes completo.';
+      note.style.display = '';
+    } else {
+      note.style.display = 'none';
+    }
+  }
+}
+
+function handleCalClick(day, localKey, prefix) {
+  if (calRangeAnchor === null && !calRange) {
+    // Primera selección
+    calRangeAnchor = day;
+    calRange = null;
+    buildDiasCalendar(localKey, prefix);
+    // Mirror en el otro calendario si existe
+    _mirrorCalendar(localKey, prefix);
+  } else if (calRangeAnchor !== null && !calRange) {
+    if (day === calRangeAnchor) {
+      // Click en el mismo día = seleccionar ese único día
+      calRange = { from: day, to: day };
+      calRangeAnchor = null;
+    } else {
+      calRange = { from: Math.min(calRangeAnchor, day), to: Math.max(calRangeAnchor, day) };
+      calRangeAnchor = null;
+    }
+    buildDiasCalendar(localKey, prefix);
+    _mirrorCalendar(localKey, prefix);
+    applyCalRange();
+  } else {
+    // Ya hay rango → nueva selección desde este día
+    calRange = null;
+    calRangeAnchor = day;
+    buildDiasCalendar(localKey, prefix);
+    _mirrorCalendar(localKey, prefix);
+    applyCalRange(); // Reset charts al mes completo
+  }
+}
+
+function _mirrorCalendar(srcLocalKey, srcPrefix) {
+  // Redibuja el calendario del otro local con el mismo rango
+  const other = srcLocalKey === 'ciudad' ? { key: 'puntilla', p: 'p' } : { key: 'ciudad', p: 'c' };
+  const otherSection = document.getElementById(other.p + '-cal-section');
+  if (otherSection && otherSection.style.display !== 'none') {
+    buildDiasCalendar(other.key, other.p);
+  }
+}
+
+function clearCalRange() {
+  calRange = null;
+  calRangeAnchor = null;
+  const prefix = currentTab === 'ciudad' ? 'c' : 'p';
+  const localKey = currentTab === 'ciudad' ? 'ciudad' : 'puntilla';
+  buildDiasCalendar(localKey, prefix);
+  _mirrorCalendar(localKey, prefix);
+  applyCalRange();
+}
+
+function applyCalRange() {
+  Object.keys(charts).forEach(id => { try { charts[id].destroy(); } catch(e) {} });
+  charts = {};
+  updateKPIs();
+  buildTab(currentTab);
 }
 
 function buildCiudad(){
@@ -1336,7 +1476,15 @@ function buildCiudad(){
   }
 
   // Ventas por día (promedio por ocurrencia de cada día de la semana)
-  barVentas('c-dias', DIAS_LABELS, avgPerDia(loc.ventaDias, _diasCount), C.purple);
+  if (calRange) {
+    const my = getMesYear(currentMes);
+    const dd = MESES[currentMes]?.ciudad?.diasData;
+    if (my && dd) {
+      barVentas('c-dias', DIAS_LABELS, computeRangeVentaDias(dd, calRange.from, calRange.to, my.year, my.mes), C.purple);
+    } else { barVentas('c-dias', DIAS_LABELS, avgPerDia(loc.ventaDias, _diasCount), C.purple); }
+  } else {
+    barVentas('c-dias', DIAS_LABELS, avgPerDia(loc.ventaDias, _diasCount), C.purple);
+  }
 
   // Ventas por hora
   lineHora('c-hora', loc.horaLabels, loc.horaVentas, C.purple);
@@ -1434,7 +1582,15 @@ function buildPuntilla(){
   }
 
   // Días y horas (promedio por día de la semana)
-  barVentas('p-dias', DIAS_LABELS, avgPerDia(loc.ventaDias, _diasCountP), '#5c4ba0');
+  if (calRange) {
+    const my = getMesYear(currentMes);
+    const dd = MESES[currentMes]?.puntilla?.diasData;
+    if (my && dd) {
+      barVentas('p-dias', DIAS_LABELS, computeRangeVentaDias(dd, calRange.from, calRange.to, my.year, my.mes), '#5c4ba0');
+    } else { barVentas('p-dias', DIAS_LABELS, avgPerDia(loc.ventaDias, _diasCountP), '#5c4ba0'); }
+  } else {
+    barVentas('p-dias', DIAS_LABELS, avgPerDia(loc.ventaDias, _diasCountP), '#5c4ba0');
+  }
   lineHora('p-hora', loc.horaLabels, loc.horaVentas, '#5c4ba0');
 
   // Biggie
@@ -1776,6 +1932,8 @@ function switchToAnual(){
 function changeMes(key){
   currentMes = key;
   currentSnap = null;
+  calRange = null;
+  calRangeAnchor = null;
   // Desactivar botón Anual si estaba activo
   const anualBtn = document.getElementById('mes-anual-btn');
   if(anualBtn) anualBtn.classList.remove('active');
