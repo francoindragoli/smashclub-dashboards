@@ -67,6 +67,25 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .no-data{text-align:center;color:#ccc;font-size:13px;padding:28px 0}
 .footer{text-align:center;padding:24px;color:#bbb;font-size:11px}
 
+/* ── CALENDARIO DIARIO ── */
+.cal-section{background:var(--card);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 5px rgba(0,0,0,.07)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+.cal-dow{text-align:center;font-size:9px;font-weight:700;text-transform:uppercase;color:#aaa;padding-bottom:4px;letter-spacing:.5px}
+.cal-day{background:#f9f9fb;border-radius:8px;padding:6px 4px 4px;text-align:center;cursor:pointer;transition:.15s;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;border:1.5px solid transparent;position:relative;overflow:hidden}
+.cal-day:hover{border-color:var(--purple);background:#f0eefb}
+.cal-day.cal-active{border-color:var(--yellow)!important;background:#fffae8!important}
+.cal-day.cal-empty{background:transparent;cursor:default;pointer-events:none}
+.cal-dn{font-size:12px;font-weight:800;color:#333;line-height:1}
+.cal-vt{font-size:9px;color:#888;margin-top:2px;line-height:1}
+.cal-bar{height:4px;border-radius:2px;width:80%;margin-top:4px;background:linear-gradient(90deg,var(--purple),var(--yellow))}
+.cal-snap{background:var(--card);border:2px solid var(--yellow);border-radius:12px;padding:14px 16px;margin-top:10px;display:none}
+.cal-snap-title{font-family:'Passion One',sans-serif;font-size:14px;color:var(--purple);letter-spacing:1px;margin-bottom:10px}
+.cal-snap-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:400px){.cal-snap-grid{grid-template-columns:repeat(4,1fr)}}
+.cal-snap-kpi{text-align:center;background:#f8f8fc;border-radius:8px;padding:10px 6px}
+.cal-snap-v{font-family:'Passion One',sans-serif;font-size:18px;color:var(--purple);line-height:1}
+.cal-snap-l{font-size:9px;color:#aaa;margin-top:3px;text-transform:uppercase;letter-spacing:.5px}
+
 /* ── TENDENCIAS ── */
 .trend{font-size:11px;font-weight:700;margin-top:3px}
 .trend.up{color:#2e8b57}.trend.dn{color:#c0392b}.trend.flat{color:#aaa}
@@ -119,6 +138,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 
 <!-- ── CIUDAD ── -->
 <div class="tab-pane active" id="tab-ciudad">
+  <div class="cal-section" id="c-cal-section">
+    <div class="stitle">Venta por día</div>
+    <div class="cal-grid" id="c-cal-grid"></div>
+    <div class="cal-snap" id="c-cal-snap">
+      <div class="cal-snap-title" id="c-cal-snap-title"></div>
+      <div class="cal-snap-grid" id="c-cal-snap-grid"></div>
+    </div>
+  </div>
   <div class="section">
     <div class="stitle">Burgers más vendidas</div>
     <div class="ch-wrap h300"><canvas id="c-burg"></canvas></div>
@@ -180,6 +207,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 
 <!-- ── LA PUNTILLA ── -->
 <div class="tab-pane" id="tab-puntilla">
+  <div class="cal-section" id="p-cal-section">
+    <div class="stitle">Venta por día</div>
+    <div class="cal-grid" id="p-cal-grid"></div>
+    <div class="cal-snap" id="p-cal-snap">
+      <div class="cal-snap-title" id="p-cal-snap-title"></div>
+      <div class="cal-snap-grid" id="p-cal-snap-grid"></div>
+    </div>
+  </div>
   <div class="section">
     <div class="stitle">Burgers más vendidas</div>
     <div class="ch-wrap h300"><canvas id="p-burg"></canvas></div>
@@ -420,6 +455,7 @@ const MESES = {
           ,sanguches:{'Joven':84, 'Crudeli':30, 'Joven Medio':21, 'Crocante':17}
           ,tostados:{'Lomito Y Huevo':158, 'Lomito':46, 'Bacon Y Tomate':30}
           ,formasPago:{'PEYA TARJETA':21394119, 'MERCADOPAGO QR':20622375, 'EFECTIVO':9939555, 'PEYA EFECTIVO':3627971, 'CREDITO':3370430, 'DEBITO':1855350, 'Tarjeta de Credito Frances (Open Pay)':286300, 'Tarjeta de Credito Supervielle':159580, 'CUENTA CORRIENTE':89800, 'MASDELIVERY':47550, 'MERCADOPAGO MANUAL':40440, 'MASDELIVERY EFT':32850}
+          ,diasData:[{'d':1, 'v':1820072, 'docs':118, 'b':89}, {'d':2, 'v':1538122, 'docs':80, 'b':81}, {'d':3, 'v':1447242, 'docs':86, 'b':70}, {'d':4, 'v':1495783, 'docs':91, 'b':64}, {'d':5, 'v':3564026, 'docs':141, 'b':205}, {'d':6, 'v':2716070, 'docs':117, 'b':145}, {'d':7, 'v':2336280, 'docs':118, 'b':129}, {'d':8, 'v':1785011, 'docs':71, 'b':97}, {'d':9, 'v':1886581, 'docs':98, 'b':102}, {'d':10, 'v':1357177, 'docs':90, 'b':82}, {'d':11, 'v':1542818, 'docs':78, 'b':81}, {'d':12, 'v':2245329, 'docs':108, 'b':129}, {'d':13, 'v':3173025, 'docs':150, 'b':167}, {'d':14, 'v':2312882, 'docs':116, 'b':116}, {'d':15, 'v':2216366, 'docs':104, 'b':114}, {'d':16, 'v':1716279, 'docs':80, 'b':84}, {'d':17, 'v':1629794, 'docs':90, 'b':77}, {'d':18, 'v':1294410, 'docs':67, 'b':71}, {'d':19, 'v':1728028, 'docs':92, 'b':90}, {'d':20, 'v':3007990, 'docs':123, 'b':159}, {'d':21, 'v':1914320, 'docs':82, 'b':96}, {'d':22, 'v':2148880, 'docs':83, 'b':113}, {'d':23, 'v':2520340, 'docs':97, 'b':139}, {'d':24, 'v':1839875, 'docs':89, 'b':93}, {'d':25, 'v':1328665, 'docs':78, 'b':72}, {'d':26, 'v':1773115, 'docs':88, 'b':97}, {'d':27, 'v':2176770, 'docs':120, 'b':118}, {'d':28, 'v':2361240, 'docs':108, 'b':134}, {'d':29, 'v':1756680, 'docs':76, 'b':91}, {'d':30, 'v':1293510, 'docs':80, 'b':57}, {'d':31, 'v':1539640, 'docs':95, 'b':79}]
         },
         puntilla: {
           burgers: {'Gollum Signature':1751, 'Crispy Bliss':1603, 'John Bacon':987, 'L.A Americana':780, 'Cheese Burger':678, 'Burnin Joe':317, 'Sweet Alabama':283, 'Biggie':99, 'Denver':35},
@@ -456,6 +492,7 @@ const MESES = {
           ,sanguches:{'Joven':67, 'Joven Medio':36, 'Crudeli':24, 'Crocante':13}
           ,tostados:{'Lomito Y Huevo':151, 'Lomito':36, 'Bacon Y Tomate':35}
           ,formasPago:{'PEYA TARJETA':21150000, 'MERCADOPAGO QR':19573040, 'EFECTIVO':9274110, 'CREDITO':3020040, 'PEYA EFECTIVO':2944600, 'DEBITO':2645340, 'Tarjeta de Credito Supervielle':601000, 'MASDELIVERY EFT':533020, 'MASDELIVERY':484800, 'Tarjeta de Credito Frances (Open Pay)':261200, 'CUENTA CORRIENTE':117160, 'MERCADOPAGO MANUAL':46550}
+          ,diasData:[{'d':1, 'v':2008615, 'docs':85, 'b':101}, {'d':2, 'v':1519235, 'docs':72, 'b':70}, {'d':3, 'v':1965985, 'docs':94, 'b':101}, {'d':4, 'v':1718230, 'docs':74, 'b':91}, {'d':5, 'v':1303990, 'docs':53, 'b':71}, {'d':6, 'v':1523820, 'docs':72, 'b':83}, {'d':7, 'v':1475095, 'docs':64, 'b':73}, {'d':8, 'v':1617980, 'docs':79, 'b':85}, {'d':9, 'v':2114620, 'docs':87, 'b':107}, {'d':10, 'v':3545835, 'docs':130, 'b':180}, {'d':11, 'v':2878660, 'docs':90, 'b':154}, {'d':12, 'v':2131375, 'docs':74, 'b':114}, {'d':13, 'v':1174020, 'docs':47, 'b':62}, {'d':14, 'v':1563390, 'docs':69, 'b':81}, {'d':15, 'v':1475200, 'docs':72, 'b':78}, {'d':16, 'v':2097560, 'docs':89, 'b':111}, {'d':17, 'v':3757175, 'docs':143, 'b':208}, {'d':18, 'v':2662260, 'docs':110, 'b':144}, {'d':19, 'v':1918200, 'docs':76, 'b':101}, {'d':20, 'v':1305755, 'docs':62, 'b':74}, {'d':21, 'v':1559310, 'docs':76, 'b':82}, {'d':22, 'v':1374785, 'docs':72, 'b':81}, {'d':23, 'v':2541955, 'docs':81, 'b':150}, {'d':24, 'v':3746115, 'docs':149, 'b':201}, {'d':25, 'v':2711540, 'docs':116, 'b':142}, {'d':26, 'v':1544900, 'docs':68, 'b':84}, {'d':27, 'v':808205, 'docs':40, 'b':36}, {'d':28, 'v':1465570, 'docs':68, 'b':74}, {'d':29, 'v':1834930, 'docs':80, 'b':104}, {'d':30, 'v':3306550, 'docs':125, 'b':184}]
         },
         puntilla: {
           burgers: {'Gollum Signature':1417, 'Crispy Bliss':1390, 'John Bacon':1011, 'L.A Americana':703, 'Cheese Burger':532, 'Burnin Joe':290, 'Sweet Alabama':252, 'Hot Honey Ranch':248, 'Biggie':113, 'Denver':21},
@@ -492,6 +529,7 @@ const MESES = {
           ,sanguches:{'Joven':60, 'Joven Medio':26, 'Crudeli':20, 'Crocante':17}
           ,tostados:{'Lomito Y Huevo':157, 'Bacon Y Tomate':42, 'Lomito':25}
           ,formasPago:{'PEYA TARJETA':24163570, 'MERCADOPAGO QR':20232780, 'EFECTIVO':9072900, 'PEYA EFECTIVO':3292228, 'DEBITO':2492860, 'CREDITO':2296965, 'MASDELIVERY':1318500, 'MASDELIVERY EFT':1019450, 'Tarjeta de Credito Frances (Open Pay)':361000, 'Tarjeta de Credito Supervielle':311900, 'MERCADOPAGO MANUAL':159400, 'CUENTA CORRIENTE':100320}
+          ,diasData:[{'d':1, 'v':2050340, 'docs':77, 'b':123}, {'d':2, 'v':2210140, 'docs':99, 'b':123}, {'d':3, 'v':2037910, 'docs':91, 'b':113}, {'d':4, 'v':1178760, 'docs':54, 'b':57}, {'d':5, 'v':1981290, 'docs':94, 'b':102}, {'d':6, 'v':1137190, 'docs':56, 'b':62}, {'d':7, 'v':1837505, 'docs':79, 'b':100}, {'d':8, 'v':3037400, 'docs':118, 'b':161}, {'d':9, 'v':2208300, 'docs':82, 'b':123}, {'d':10, 'v':1704170, 'docs':71, 'b':91}, {'d':11, 'v':836375, 'docs':37, 'b':44}, {'d':12, 'v':1007050, 'docs':45, 'b':58}, {'d':13, 'v':1147325, 'docs':54, 'b':70}, {'d':14, 'v':1555300, 'docs':75, 'b':88}, {'d':15, 'v':3200560, 'docs':107, 'b':198}, {'d':16, 'v':2311870, 'docs':78, 'b':135}, {'d':17, 'v':1548940, 'docs':60, 'b':84}, {'d':18, 'v':1343180, 'docs':58, 'b':78}, {'d':19, 'v':978065, 'docs':54, 'b':52}, {'d':20, 'v':1562655, 'docs':70, 'b':83}, {'d':21, 'v':1722320, 'docs':73, 'b':98}, {'d':22, 'v':3940500, 'docs':134, 'b':214}, {'d':23, 'v':2376510, 'docs':89, 'b':128}, {'d':24, 'v':1646870, 'docs':61, 'b':86}, {'d':25, 'v':1502665, 'docs':60, 'b':96}, {'d':26, 'v':1045340, 'docs':58, 'b':53}, {'d':27, 'v':1125820, 'docs':56, 'b':61}, {'d':28, 'v':7893110, 'docs':274, 'b':505}, {'d':29, 'v':3871205, 'docs':138, 'b':214}, {'d':30, 'v':2469780, 'docs':90, 'b':138}, {'d':31, 'v':2353428, 'docs':88, 'b':132}]
         },
         puntilla: {
           burgers: {'Crispy Bliss':1642, 'Gollum Signature':1630, 'John Bacon':829, 'L.A Americana':762, 'Cheese Burger':560, 'Sweet Alabama':280, 'Burnin Joe':240, '7th Street':190, 'Biggie':115, 'Denver':34, 'Hot Honey Ranch':1},
@@ -528,6 +566,7 @@ const MESES = {
           ,sanguches:{'Joven':27, 'Crudeli':16, 'Crocante':8}
           ,tostados:{'Lomito Y Huevo':177, 'Bacon Y Tomate':47, 'Lomito':37}
           ,formasPago:{'PEYA TARJETA':23630941, 'MERCADOPAGO QR':16764390, 'EFECTIVO':7952089, 'PEYA EFECTIVO':2847630, 'DEBITO':2039115, 'CREDITO':1949820, 'MASDELIVERY':892700, 'Tarjeta de Credito Supervielle':491615, 'Tarjeta de Credito Frances (Open Pay)':442155, 'MASDELIVERY EFT':415519, 'CUENTA CORRIENTE':275400, 'MERCADOPAGO MANUAL':204560}
+          ,diasData:[{'d':1, 'v':1143680, 'docs':53, 'b':57}, {'d':2, 'v':1822810, 'docs':78, 'b':94}, {'d':3, 'v':1174700, 'docs':63, 'b':58}, {'d':4, 'v':1662864, 'docs':75, 'b':91}, {'d':5, 'v':2941215, 'docs':122, 'b':158}, {'d':6, 'v':2349330, 'docs':86, 'b':124}, {'d':7, 'v':1167021, 'docs':46, 'b':59}, {'d':8, 'v':1058830, 'docs':40, 'b':53}, {'d':9, 'v':1590490, 'docs':74, 'b':81}, {'d':10, 'v':1318354, 'docs':59, 'b':73}, {'d':11, 'v':2396928, 'docs':98, 'b':123}, {'d':12, 'v':3060280, 'docs':108, 'b':166}, {'d':13, 'v':2273870, 'docs':92, 'b':105}, {'d':14, 'v':1893300, 'docs':73, 'b':95}, {'d':15, 'v':2041460, 'docs':82, 'b':109}, {'d':16, 'v':1593110, 'docs':63, 'b':93}, {'d':17, 'v':1413615, 'docs':62, 'b':78}, {'d':18, 'v':1527870, 'docs':72, 'b':84}, {'d':19, 'v':3288170, 'docs':115, 'b':177}, {'d':20, 'v':2496190, 'docs':98, 'b':146}, {'d':21, 'v':743361, 'docs':30, 'b':36}, {'d':22, 'v':2523625, 'docs':62, 'b':138}, {'d':23, 'v':1272855, 'docs':53, 'b':72}, {'d':24, 'v':1797240, 'docs':72, 'b':98}, {'d':25, 'v':1907195, 'docs':75, 'b':101}, {'d':26, 'v':3588856, 'docs':105, 'b':208}, {'d':27, 'v':1991751, 'docs':80, 'b':102}, {'d':28, 'v':1878000, 'docs':67, 'b':88}, {'d':29, 'v':1522195, 'docs':55, 'b':86}, {'d':30, 'v':2466110, 'docs':94, 'b':140}]
         },
         puntilla: {
           burgers: {'Gollum Signature':1264, 'Crispy Bliss':1233, 'John Bacon':734, 'L.A Americana':562, 'BURGER EMMY':438, 'Cheese Burger':364, 'Sweet Alabama':207, 'Burnin Joe':165, 'Biggie':83, 'Denver':25},
@@ -564,6 +603,7 @@ const MESES = {
           ,sanguches:{'Joven':42, 'Crudeli':14, 'Crocante':13}
           ,tostados:{'Lomito Y Huevo':105, 'Bacon Y Tomate':32, 'Lomito':23}
           ,formasPago:{'PEYA TARJETA':27656840, 'MERCADOPAGO QR':17526820, 'EFECTIVO':6273109, 'PEYA EFECTIVO':3622854, 'DEBITO':2227230, 'CREDITO':1787220, 'MASDELIVERY EFT':1379920, 'MASDELIVERY':716080, 'MERCADOPAGO MANUAL':471545, 'Tarjeta de Credito Supervielle':288700, 'CUENTA CORRIENTE':82860, 'Tarjeta de Credito Frances (Open Pay)':60410}
+          ,diasData:[{'d':1, 'v':1818850, 'docs':60, 'b':89}, {'d':2, 'v':2365220, 'docs':77, 'b':131}, {'d':3, 'v':2680720, 'docs':85, 'b':154}, {'d':4, 'v':2371610, 'docs':85, 'b':121}, {'d':5, 'v':2236650, 'docs':67, 'b':119}, {'d':6, 'v':1336880, 'docs':50, 'b':70}, {'d':7, 'v':1934915, 'docs':48, 'b':107}, {'d':8, 'v':2141005, 'docs':79, 'b':110}, {'d':9, 'v':1887140, 'docs':79, 'b':107}, {'d':10, 'v':2118030, 'docs':70, 'b':108}, {'d':11, 'v':1690020, 'docs':71, 'b':96}, {'d':12, 'v':2340280, 'docs':71, 'b':126}, {'d':13, 'v':1538765, 'docs':59, 'b':83}, {'d':14, 'v':1578938, 'docs':60, 'b':75}, {'d':15, 'v':3560250, 'docs':117, 'b':200}, {'d':16, 'v':1546327, 'docs':57, 'b':68}, {'d':17, 'v':2409430, 'docs':68, 'b':132}, {'d':18, 'v':2178180, 'docs':79, 'b':113}, {'d':19, 'v':2058710, 'docs':73, 'b':119}, {'d':20, 'v':2374270, 'docs':81, 'b':126}, {'d':21, 'v':1147205, 'docs':42, 'b':68}, {'d':22, 'v':1587375, 'docs':61, 'b':84}, {'d':23, 'v':1588655, 'docs':71, 'b':81}, {'d':24, 'v':2725575, 'docs':92, 'b':147}, {'d':25, 'v':2377985, 'docs':87, 'b':130}, {'d':26, 'v':1796960, 'docs':69, 'b':90}, {'d':27, 'v':1255087, 'docs':65, 'b':63}, {'d':28, 'v':1355530, 'docs':63, 'b':77}, {'d':29, 'v':1676615, 'docs':59, 'b':87}, {'d':30, 'v':2000090, 'docs':77, 'b':102}, {'d':31, 'v':2429025, 'docs':84, 'b':128}]
         },
         puntilla: {
           burgers: {'Crispy Bliss':1381, 'Gollum Signature':1223, 'John Bacon':903, 'L.A Americana':656, 'BURGER BLUE VELVET':645, 'Cheese Burger':502, 'Sweet Alabama':294, 'Biggie':96, 'Burnin Joe':80, 'Denver':27, 'Tuki Gollum Jr $10.000':23, 'BURGER EMMY':8},
@@ -600,6 +640,7 @@ const MESES = {
           ,sanguches:{'Joven':39, 'Crudeli':16, 'Crocante':6}
           ,tostados:{'Lomito Y Huevo':155, 'Bacon Y Tomate':43, 'Lomito':36}
           ,formasPago:{'PEYA TARJETA':29825977, 'MERCADOPAGO QR':18108045, 'EFECTIVO':6207133, 'PEYA EFECTIVO':3319449, 'CREDITO':2140320, 'DEBITO':2093410, 'MASDELIVERY':937100, 'MASDELIVERY EFT':817580, 'Tarjeta de Credito Supervielle':617000, 'Tarjeta de Credito Frances (Open Pay)':388200, 'MERCADOPAGO MANUAL':371305, 'CUENTA CORRIENTE':136880, 'Transferencia':35300}
+          ,diasData:[{'d':1, 'v':2234590, 'docs':77, 'b':107}, {'d':2, 'v':2213480, 'docs':82, 'b':119}, {'d':3, 'v':1029245, 'docs':51, 'b':52}, {'d':4, 'v':2231038, 'docs':87, 'b':116}, {'d':5, 'v':1909635, 'docs':86, 'b':100}, {'d':6, 'v':1724040, 'docs':67, 'b':86}, {'d':7, 'v':3617780, 'docs':135, 'b':182}, {'d':8, 'v':3126585, 'docs':103, 'b':163}, {'d':9, 'v':2256840, 'docs':77, 'b':117}, {'d':10, 'v':1262350, 'docs':47, 'b':66}, {'d':11, 'v':1478970, 'docs':64, 'b':85}, {'d':12, 'v':1374585, 'docs':53, 'b':76}, {'d':13, 'v':1951118, 'docs':81, 'b':103}, {'d':14, 'v':3120335, 'docs':96, 'b':162}, {'d':15, 'v':2806020, 'docs':97, 'b':143}, {'d':16, 'v':2517660, 'docs':80, 'b':128}, {'d':17, 'v':2277285, 'docs':74, 'b':119}, {'d':18, 'v':1493155, 'docs':58, 'b':77}, {'d':19, 'v':1600565, 'docs':64, 'b':80}, {'d':20, 'v':1550600, 'docs':72, 'b':72}, {'d':21, 'v':3345370, 'docs':122, 'b':176}, {'d':22, 'v':2547581, 'docs':99, 'b':134}, {'d':23, 'v':2027758, 'docs':81, 'b':102}, {'d':24, 'v':1193160, 'docs':55, 'b':56}, {'d':25, 'v':1028420, 'docs':50, 'b':52}, {'d':26, 'v':1870695, 'docs':72, 'b':98}, {'d':27, 'v':1476313, 'docs':61, 'b':74}, {'d':28, 'v':2739320, 'docs':103, 'b':149}, {'d':29, 'v':3419045, 'docs':110, 'b':179}, {'d':30, 'v':1527750, 'docs':55, 'b':86}, {'d':31, 'v':2043730, 'docs':79, 'b':103}]
         },
         puntilla: {
           burgers: {'Crispy Bliss':1357, 'Gollum Signature':1106, 'BURGER SMASH TASTY':856, 'John Bacon':828, 'L.A Americana':661, 'Cheese Burger':537, 'Sweet Alabama':385, 'Biggie':82, 'Denver':37, 'BURGER BLUE VELVET':9, 'PROMO CHEESE BURGER DAY':5},
@@ -636,6 +677,7 @@ const MESES = {
           ,sanguches:{'Joven':37, 'Crudeli':11}
           ,tostados:{'Lomito Y Huevo':129, 'Bacon Y Tomate':32, 'Lomito':29}
           ,formasPago:{'PEYA TARJETA':24843991, 'MERCADOPAGO QR':18058400, 'EFECTIVO':6465397, 'PEYA EFECTIVO':2775971, 'CREDITO':2248050, 'DEBITO':1853375, 'MASDELIVERY EFT':959800, 'MASDELIVERY':912100, 'Tarjeta de Credito Frances (Open Pay)':513850, 'Tarjeta de Credito Supervielle':382600, 'MERCADOPAGO MANUAL':145535, 'CUENTA CORRIENTE':102160}
+          ,diasData:[{'d':1, 'v':1049565, 'docs':60, 'b':50}, {'d':2, 'v':1729750, 'docs':77, 'b':76}, {'d':3, 'v':2416655, 'docs':95, 'b':133}, {'d':4, 'v':3376405, 'docs':124, 'b':177}, {'d':5, 'v':2399296, 'docs':92, 'b':129}, {'d':6, 'v':1857890, 'docs':71, 'b':104}, {'d':7, 'v':1423509, 'docs':57, 'b':76}, {'d':8, 'v':1273090, 'docs':53, 'b':62}, {'d':9, 'v':1482697, 'docs':72, 'b':77}, {'d':10, 'v':3022011, 'docs':117, 'b':172}, {'d':11, 'v':3278155, 'docs':123, 'b':186}, {'d':12, 'v':2383566, 'docs':90, 'b':148}, {'d':13, 'v':2160564, 'docs':87, 'b':119}, {'d':14, 'v':868031, 'docs':50, 'b':36}, {'d':15, 'v':1888556, 'docs':78, 'b':109}, {'d':16, 'v':1722203, 'docs':90, 'b':113}, {'d':17, 'v':1962900, 'docs':76, 'b':111}, {'d':18, 'v':4012917, 'docs':179, 'b':231}, {'d':19, 'v':2694773, 'docs':107, 'b':146}, {'d':20, 'v':1477414, 'docs':63, 'b':89}, {'d':21, 'v':1533722, 'docs':62, 'b':88}, {'d':22, 'v':1375641, 'docs':61, 'b':78}, {'d':23, 'v':1555302, 'docs':68, 'b':76}, {'d':24, 'v':1642058, 'docs':60, 'b':83}, {'d':25, 'v':2724669, 'docs':95, 'b':146}, {'d':26, 'v':1855976, 'docs':67, 'b':103}, {'d':27, 'v':1836938, 'docs':74, 'b':105}, {'d':28, 'v':933762, 'docs':53, 'b':51}, {'d':29, 'v':1566257, 'docs':74, 'b':83}, {'d':30, 'v':1586413, 'docs':69, 'b':90}]
         },
         puntilla: {
           burgers: {'Crispy Bliss':1216, 'L.A Americana':1108, 'Gollum Signature':993, 'Chimi BR':847, 'John Bacon':754, 'Cheese Burger':554, 'Sweet Alabama':286, 'PROMO CHEESE BURGER DAY':200, 'Biggie':104, 'BURGER SMASH TASTY':34, 'Denver':31},
@@ -672,6 +714,7 @@ const MESES = {
           ,sanguches:{'Joven':23, 'Crudeli':18}
           ,tostados:{'Lomito Y Huevo':78, 'Lomito Bacon Tomate Y Huevo':37, 'Bacon Y Tomate':21, 'Lomito':16, 'Lomito Lechuga Y Tomate':10}
           ,formasPago:{'PEYA TARJETA':17750069, 'MERCADOPAGO QR':16701277, 'EFECTIVO':6906854, 'CREDITO':1767500, 'DEBITO':1766610, 'PEYA EFECTIVO':1724360, 'MASDELIVERY':857300, 'MASDELIVERY EFT':676620, 'MERCADOPAGO MANUAL':662600, 'Tarjeta de Credito Frances (Open Pay)':500200, 'Tarjeta de Credito Supervielle':486500, 'CUENTA CORRIENTE':35760}
+          ,diasData:[{'d':1, 'v':1825587, 'docs':71, 'b':92}, {'d':2, 'v':3200365, 'docs':88, 'b':217}, {'d':3, 'v':1873075, 'docs':71, 'b':84}, {'d':4, 'v':1403780, 'docs':45, 'b':66}, {'d':5, 'v':723240, 'docs':36, 'b':30}, {'d':6, 'v':1247991, 'docs':59, 'b':63}, {'d':7, 'v':955730, 'docs':39, 'b':42}, {'d':8, 'v':1796675, 'docs':68, 'b':80}, {'d':9, 'v':2329717, 'docs':64, 'b':110}, {'d':10, 'v':1747940, 'docs':63, 'b':95}, {'d':11, 'v':1081030, 'docs':31, 'b':60}, {'d':12, 'v':1606839, 'docs':54, 'b':85}, {'d':13, 'v':620495, 'docs':31, 'b':29}, {'d':14, 'v':1084895, 'docs':42, 'b':51}, {'d':15, 'v':1903785, 'docs':53, 'b':92}, {'d':16, 'v':2501879, 'docs':75, 'b':112}, {'d':17, 'v':1834240, 'docs':56, 'b':94}, {'d':18, 'v':936840, 'docs':30, 'b':52}, {'d':19, 'v':856145, 'docs':37, 'b':39}, {'d':20, 'v':1069175, 'docs':41, 'b':48}, {'d':21, 'v':764240, 'docs':26, 'b':35}, {'d':22, 'v':1911175, 'docs':66, 'b':86}, {'d':23, 'v':2506967, 'docs':77, 'b':114}, {'d':24, 'v':1804840, 'docs':56, 'b':91}, {'d':25, 'v':1919555, 'docs':52, 'b':94}, {'d':26, 'v':873470, 'docs':42, 'b':38}, {'d':27, 'v':1071805, 'docs':46, 'b':47}, {'d':28, 'v':1735955, 'docs':53, 'b':78}, {'d':29, 'v':1607930, 'docs':67, 'b':64}, {'d':30, 'v':3198010, 'docs':108, 'b':162}, {'d':31, 'v':1842280, 'docs':67, 'b':90}]
         },
         puntilla: {
           burgers: {'Fat Fil A':1129, 'Crispy Bliss':975, 'Gollum Signature':850, 'L.A Americana':773, 'John Bacon':612, 'Cheese Burger':503, 'Sweet Alabama':237, 'Biggie':94, 'Denver':39, 'Chimi BR':36},
@@ -708,6 +751,7 @@ const MESES = {
           ,sanguches:{'Joven':49, 'Crudeli':13, 'Crocante':1}
           ,tostados:{'Lomito Y Huevo':74, 'Lomito Bacon Tomate Y Huevo':59, 'Lomito':25, 'Lomito Lechuga Y Tomate':20, 'Bacon Y Tomate':14}
           ,formasPago:{'PEYA TARJETA':18847609, 'MERCADOPAGO QR':18248285, 'EFECTIVO':6057772, 'PEYA EFECTIVO':2820256, 'CREDITO':2503300, 'DEBITO':2128020, 'MASDELIVERY EFT':802120, 'Tarjeta de Credito Supervielle':727000, 'Tarjeta de Credito Frances (Open Pay)':627700, 'MASDELIVERY':434600, 'MERCADOPAGO MANUAL':100850, 'CUENTA CORRIENTE':71900}
+          ,diasData:[{'d':1, 'v':1761160, 'docs':58, 'b':78}, {'d':2, 'v':1202270, 'docs':52, 'b':47}, {'d':3, 'v':1282970, 'docs':50, 'b':58}, {'d':4, 'v':1487975, 'docs':51, 'b':70}, {'d':5, 'v':1529580, 'docs':54, 'b':73}, {'d':6, 'v':2470270, 'docs':91, 'b':113}, {'d':7, 'v':1905690, 'docs':71, 'b':88}, {'d':8, 'v':1663429, 'docs':55, 'b':71}, {'d':9, 'v':1575790, 'docs':57, 'b':83}, {'d':10, 'v':1354405, 'docs':53, 'b':64}, {'d':11, 'v':1844480, 'docs':73, 'b':88}, {'d':12, 'v':1221517, 'docs':54, 'b':65}, {'d':13, 'v':2732720, 'docs':98, 'b':128}, {'d':14, 'v':2671090, 'docs':89, 'b':125}, {'d':15, 'v':1094475, 'docs':35, 'b':50}, {'d':16, 'v':1066945, 'docs':45, 'b':50}, {'d':17, 'v':2119883, 'docs':81, 'b':96}, {'d':18, 'v':1388979, 'docs':47, 'b':62}, {'d':19, 'v':1871070, 'docs':62, 'b':87}, {'d':20, 'v':2886385, 'docs':132, 'b':120}, {'d':21, 'v':1731815, 'docs':65, 'b':83}, {'d':22, 'v':2135690, 'docs':78, 'b':95}, {'d':23, 'v':2028106, 'docs':66, 'b':95}, {'d':24, 'v':1207642, 'docs':52, 'b':63}, {'d':25, 'v':1595166, 'docs':58, 'b':81}, {'d':26, 'v':1792124, 'docs':56, 'b':82}, {'d':27, 'v':2380736, 'docs':92, 'b':116}, {'d':28, 'v':1941015, 'docs':72, 'b':91}, {'d':29, 'v':1716683, 'docs':60, 'b':77}, {'d':30, 'v':1710508, 'docs':60, 'b':72}]
         },
         puntilla: {
           burgers: {'Crispy Bliss':1400, 'Gollum Signature':1123, 'L.A Americana':826, 'John Bacon':766, 'Cheese Burger':516, 'Sweet Alabama':230, 'La Mantequish':199, 'Biggie':81, 'Denver':56},
@@ -744,6 +788,7 @@ const MESES = {
           ,sanguches:{'Joven':33, 'Crudeli':13}
           ,tostados:{'Lomito Y Huevo':28, 'Lomito Bacon Tomate Y Huevo':17, 'Lomito Lechuga Y Tomate':12, 'Lomito':5, 'Bacon Y Tomate':3}
           ,formasPago:{'PEYA TARJETA':16304529, 'MERCADOPAGO QR':8354110, 'EFECTIVO':3924810, 'CREDITO':2111520, 'PEYA EFECTIVO':1651517, 'DEBITO':1212595, 'MASDELIVERY':447600, 'Tarjeta de Credito Supervielle':291600, 'MASDELIVERY EFT':239350, 'Tarjeta de Credito Frances (Open Pay)':170600, 'MERCADOPAGO MANUAL':26400, 'CUENTA CORRIENTE':18960}
+          ,diasData:[{'d':1, 'v':1914218, 'docs':69, 'b':84}, {'d':2, 'v':1715134, 'docs':72, 'b':80}, {'d':3, 'v':1829670, 'docs':61, 'b':101}, {'d':4, 'v':2259080, 'docs':75, 'b':108}, {'d':5, 'v':2074303, 'docs':81, 'b':113}, {'d':6, 'v':2087816, 'docs':71, 'b':95}, {'d':7, 'v':2075400, 'docs':67, 'b':98}, {'d':8, 'v':1388096, 'docs':45, 'b':68}, {'d':9, 'v':1394769, 'docs':47, 'b':58}, {'d':10, 'v':1663008, 'docs':62, 'b':72}, {'d':11, 'v':2461425, 'docs':85, 'b':128}, {'d':12, 'v':2219150, 'docs':74, 'b':106}, {'d':13, 'v':2511903, 'docs':85, 'b':104}, {'d':14, 'v':2181250, 'docs':84, 'b':100}, {'d':15, 'v':1673475, 'docs':68, 'b':81}, {'d':16, 'v':2084898, 'docs':76, 'b':82}, {'d':17, 'v':3219998, 'docs':94, 'b':167}]
         },
         puntilla: {
           burgers: {'Crispy Bliss':791, 'Gollum Signature':703, 'Ember':631, 'John Bacon':473, 'L.A Americana':460, 'Cheese Burger':397, 'Sweet Alabama':163, 'Biggie':61, 'Denver':33, 'La Mantequish':9},
@@ -1172,6 +1217,74 @@ function updateKPIs(){
 // ═══════════════════════════════════════════════════════
 // TAB BUILDERS
 // ═══════════════════════════════════════════════════════
+// ── Calendario diario ──────────────────────────────────────────────────────
+function buildDiasCalendar(localKey, prefix) {
+  const mesData = MESES[currentMes];
+  const loc = mesData && mesData[localKey];
+  const diasData = loc && loc.diasData;
+  const section = document.getElementById(prefix + '-cal-section');
+  if (!section) return;
+  if (!diasData || !diasData.length) { section.style.display = 'none'; return; }
+  section.style.display = '';
+
+  const my = getMesYear(currentMes);
+  if (!my) return;
+  const { year, mes } = my;
+  const firstDow = (new Date(year, mes - 1, 1).getDay() + 6) % 7; // 0=Lun
+
+  const byDay = {};
+  let maxV = 0, minV = Infinity;
+  diasData.forEach(d => {
+    byDay[d.d] = d;
+    if (d.v > maxV) maxV = d.v;
+    if (d.v < minV) minV = d.v;
+  });
+  const range = maxV - minV || 1;
+
+  const DOW = ['Lu','Ma','Mi','Ju','Vi','Sá','Do'];
+  const lastDay = Math.max(...diasData.map(d => d.d));
+  let html = DOW.map(d => `<div class="cal-dow">${d}</div>`).join('');
+  for (let i = 0; i < firstDow; i++) html += '<div class="cal-day cal-empty"></div>';
+  for (let d = 1; d <= lastDay; d++) {
+    const data = byDay[d];
+    if (!data) { html += '<div class="cal-day cal-empty"></div>'; continue; }
+    const pct = (data.v - minV) / range;
+    const alpha = (0.08 + pct * 0.55).toFixed(2);
+    const textDark = pct > 0.55;
+    const vc = textDark ? '#fff' : '#333';
+    const vs = textDark ? 'rgba(255,255,255,.75)' : '#888';
+    const vFmt = data.v >= 1000000
+      ? '$' + (data.v / 1000000).toFixed(1) + 'M'
+      : '$' + Math.round(data.v / 1000) + 'K';
+    html += `<div class="cal-day" style="background:rgba(65,45,125,${alpha})" ` +
+      `data-d="${d}" onclick="showDaySnap(${d},'${localKey}','${prefix}')">` +
+      `<span class="cal-dn" style="color:${vc}">${d}</span>` +
+      `<span class="cal-vt" style="color:${vs}">${vFmt}</span>` +
+      `<div class="cal-bar" style="opacity:${(0.3 + pct * 0.7).toFixed(2)}"></div></div>`;
+  }
+  document.getElementById(prefix + '-cal-grid').innerHTML = html;
+  document.getElementById(prefix + '-cal-snap').style.display = 'none';
+}
+
+function showDaySnap(day, localKey, prefix) {
+  const loc = MESES[currentMes] && MESES[currentMes][localKey];
+  const data = loc && loc.diasData && loc.diasData.find(d => d.d === day);
+  if (!data) return;
+  document.querySelectorAll('#' + prefix + '-cal-grid .cal-day').forEach(el => el.classList.remove('cal-active'));
+  const el = document.querySelector('#' + prefix + '-cal-grid .cal-day[data-d="' + day + '"]');
+  if (el) el.classList.add('cal-active');
+  const ticket = data.docs > 0 ? Math.round(data.v / data.docs) : 0;
+  const MNAMES = ['','Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const mes = (getMesYear(currentMes) || {}).mes || 0;
+  document.getElementById(prefix + '-cal-snap-title').textContent = `${day} de ${MNAMES[mes]}`;
+  document.getElementById(prefix + '-cal-snap-grid').innerHTML =
+    `<div class="cal-snap-kpi"><div class="cal-snap-v">$${(data.v/1000000).toFixed(2)}M</div><div class="cal-snap-l">Venta</div></div>` +
+    `<div class="cal-snap-kpi"><div class="cal-snap-v">${data.docs}</div><div class="cal-snap-l">Tickets</div></div>` +
+    `<div class="cal-snap-kpi"><div class="cal-snap-v">$${(ticket/1000).toFixed(1)}K</div><div class="cal-snap-l">Ticket prom.</div></div>` +
+    `<div class="cal-snap-kpi"><div class="cal-snap-v">${data.b}</div><div class="cal-snap-l">Burgers</div></div>`;
+  document.getElementById(prefix + '-cal-snap').style.display = 'block';
+}
+
 function buildCiudad(){
   const _snapDataC = getActiveSnapData(MESES[currentMes]);
   const loc = _snapDataC.ciudad;
@@ -1259,6 +1372,8 @@ function buildCiudad(){
 
   // Medios de pago
   buildFormasPago('c', loc.formasPago);
+  // Calendario diario
+  buildDiasCalendar('ciudad', 'c');
 }
 
 function buildPuntilla(){
@@ -1344,6 +1459,8 @@ function buildPuntilla(){
 
   // Medios de pago
   buildFormasPago('p', loc.formasPago);
+  // Calendario diario
+  buildDiasCalendar('puntilla', 'p');
 }
 
 function buildConsolidado(){
