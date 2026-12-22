@@ -1799,8 +1799,8 @@ function buildEvolucion(){
   makeChart('e-venta-dia',{type:'line',data:{labels,datasets:ventaDiaDs},options:{
     responsive:true,maintainAspectRatio:false,
     plugins:{legend:{...(isAmbos?legend2:{display:false})},
-      tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: $${(ctx.parsed.y/1000).toFixed(0)}K/día`}}},
-    scales:{x:xTicks,y:{...yGrid,ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'K',color:'#888',font:{size:9}}}}}
+      tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: $${(ctx.parsed.y/1e6).toFixed(2)}M/día`}}},
+    scales:{x:xTicks,y:{...yGrid,ticks:{callback:v=>'$'+(v/1e6).toFixed(1)+'M',color:'#888',font:{size:9}}}}}
   });
 
   // ── 3. Transacciones por mes ────────────────────────────────────────────────
