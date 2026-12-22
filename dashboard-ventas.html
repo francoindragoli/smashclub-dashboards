@@ -370,6 +370,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     <div class="stitle">Evolución top 6 burgers — consolidado</div>
     <div class="ch-wrap h300"><canvas id="e-btrend"></canvas></div>
   </div>
+
+  <!-- Ranking burgers del mes -->
+  <div class="section">
+    <div class="stitle">Ranking burgers del mes — unidades en el año</div>
+    <div class="ch-wrap h300"><canvas id="e-bdm"></canvas></div>
+    <div id="e-bdm-table" style="overflow-x:auto;margin-top:12px"></div>
+    <div style="font-size:11px;color:#888;margin-top:8px">Incluye unidades vendidas en los días previos/posteriores a su mes. Diciembre parcial (hasta el 20). Excluye versiones Biggie.</div>
+  </div>
 </div>
 
 <div class="footer" id="footer-info">Smash Club · Mendoza · Generado por Claude</div>
@@ -1706,7 +1714,7 @@ function setEvolView(view, btn){
   document.querySelectorAll('.ev-vbtn').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
   // Destruir solo los charts de evolución para redibujar
-  ['e-ventas','e-venta-dia','e-docs','e-ticket','e-burgers','e-burg-dia','e-burg-var','e-btrend']
+  ['e-ventas','e-venta-dia','e-docs','e-ticket','e-burgers','e-burg-dia','e-burg-var','e-btrend','e-bdm']
     .forEach(id=>destroyChart(id));
   buildEvolucion();
 }
@@ -1898,6 +1906,49 @@ function buildEvolucion(){
       tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.parsed.y} uds`}}},
     scales:{x:xTicks,y:{...yGrid,ticks:{color:'#888',font:{size:9}}}}}
   });
+
+  // ── 9. Ranking burgers del mes (Ciudad + Puntilla, todo el año) ─────────────
+  const BDM = [
+    {mes:'Abril',      nombre:'Hot Honey Ranch', re:/hot honey/i},
+    {mes:'Mayo',       nombre:'7th Street',      re:/7th/i},
+    {mes:'Junio',      nombre:'Emmy',            re:/emmy/i},
+    {mes:'Julio',      nombre:'Blue Velvet',     re:/velvet/i},
+    {mes:'Agosto',     nombre:'Smash Tasty',     re:/tasty/i},
+    {mes:'Septiembre', nombre:'Chimi BR',        re:/chimi/i},
+    {mes:'Octubre',    nombre:'Fat Fil A',       re:/fat fil/i},
+    {mes:'Noviembre',  nombre:'La Mantequish',   re:/mantequ/i},
+    {mes:'Diciembre',  nombre:'Ember',           re:/ember/i}
+  ];
+  const sumLoc = (loc,re)=>keys.reduce((s,k)=>s+Object.entries((MESES[k][loc]||{}).burgers||{})
+    .filter(([n])=>!/biggie/i.test(n)&&re.test(n)).reduce((a,[,v])=>a+v,0),0);
+  const bdm = BDM.map(b=>{
+    const c=sumLoc('ciudad',b.re), p=sumLoc('puntilla',b.re);
+    const kMes = keys.find(k=>MESES[k].label.toLowerCase().startsWith(b.mes.toLowerCase()));
+    const enMes = kMes ? Object.entries(MESES[kMes].ciudad.burgers||{}).concat(Object.entries(MESES[kMes].puntilla.burgers||{}))
+      .filter(([n])=>b.re.test(n)).reduce((a,[,v])=>a+v,0) : 0;
+    const dias = kMes ? (MESES[kMes].rango ? (parseInt(String(MESES[kMes].rango).match(/(\d+)\D*$/)?.[1])||MESES[kMes].dias) : MESES[kMes].dias) : 30;
+    return {...b,c,p,total:c+p,porDia:dias>0?enMes/dias:0};
+  }).sort((a,b)=>b.total-a.total);
+  const fmtN = n=>n.toLocaleString('es-AR');
+  makeChart('e-bdm',{type:'bar',data:{labels:bdm.map((b,i)=>`${i+1}. ${b.nombre} (${b.mes.slice(0,3)})`),datasets:[
+    {label:'Ciudad',data:bdm.map(b=>b.c),backgroundColor:C.purple+'dd',borderRadius:3},
+    {label:'La Puntilla',data:bdm.map(b=>b.p),backgroundColor:C.green+'dd',borderRadius:3}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:legend2,tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmtN(ctx.parsed.x)} uds`,
+        footer:items=>'Total: '+fmtN(items.reduce((s,i)=>s+i.parsed.x,0))+' uds'}}},
+      scales:{x:{...yGrid,stacked:true,ticks:{color:'#888',font:{size:9}}},y:{stacked:true,grid:{display:false},ticks:{color:'#444',font:{size:10}}}}}
+  });
+  const tEl = document.getElementById('e-bdm-table');
+  if(tEl){
+    const th='padding:6px 8px;text-align:right;font-size:11px;color:#666;border-bottom:2px solid #eee';
+    const td='padding:6px 8px;text-align:right;font-size:12px;border-bottom:1px solid #f0f0f0';
+    tEl.innerHTML=`<table style="width:100%;border-collapse:collapse"><thead><tr>
+      <th style="${th};text-align:left">#</th><th style="${th};text-align:left">Burger</th><th style="${th};text-align:left">Mes</th>
+      <th style="${th}">Ciudad</th><th style="${th}">Puntilla</th><th style="${th}">Total</th><th style="${th}">Uds/día en su mes</th></tr></thead><tbody>`+
+      bdm.map((b,i)=>`<tr><td style="${td};text-align:left;font-weight:700">${i+1}</td><td style="${td};text-align:left;font-weight:600">${b.nombre}</td>
+      <td style="${td};text-align:left">${b.mes}</td><td style="${td}">${fmtN(b.c)}</td><td style="${td}">${fmtN(b.p)}</td>
+      <td style="${td};font-weight:700">${fmtN(b.total)}</td><td style="${td}">${b.porDia.toFixed(1)}</td></tr>`).join('')+`</tbody></table>`;
+  }
 }
 
 // ═══════════════════════════════════════════════════════
