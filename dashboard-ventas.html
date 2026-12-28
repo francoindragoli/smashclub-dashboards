@@ -1952,12 +1952,17 @@ function buildEvolucion(){
   if(tEl){
     const th='padding:6px 8px;text-align:right;font-size:11px;color:#666;border-bottom:2px solid #eee';
     const td='padding:6px 8px;text-align:right;font-size:12px;border-bottom:1px solid #f0f0f0';
+    const tf='padding:8px;text-align:right;font-size:12px;font-weight:700;border-top:2px solid #412d7d;background:#f7f5fc';
+    const suma=campo=>bdm.reduce((s,b)=>s+b[campo],0);
     tEl.innerHTML=`<table style="width:100%;border-collapse:collapse"><thead><tr>
       <th style="${th};text-align:left">#</th><th style="${th};text-align:left">Burger</th><th style="${th};text-align:left">Mes</th>
       <th style="${th}">Ciudad</th><th style="${th}">Puntilla</th><th style="${th}">Total</th><th style="${th}">Uds/día en su mes</th></tr></thead><tbody>`+
       bdm.map((b,i)=>`<tr><td style="${td};text-align:left;font-weight:700">${i+1}</td><td style="${td};text-align:left;font-weight:600">${b.nombre}</td>
       <td style="${td};text-align:left">${b.mes}</td><td style="${td}">${fmtN(b.c)}</td><td style="${td}">${fmtN(b.p)}</td>
-      <td style="${td};font-weight:700">${fmtN(b.total)}</td><td style="${td}">${b.porDia.toFixed(1)}</td></tr>`).join('')+`</tbody></table>`;
+      <td style="${td};font-weight:700">${fmtN(b.total)}</td><td style="${td}">${b.porDia.toFixed(1)}</td></tr>`).join('')+`</tbody>
+      <tfoot><tr><td style="${tf};text-align:left" colspan="3">Total burgers del mes</td>
+      <td style="${tf}">${fmtN(suma('c'))}</td><td style="${tf}">${fmtN(suma('p'))}</td>
+      <td style="${tf}">${fmtN(suma('total'))}</td><td style="${tf}"></td></tr></tfoot></table>`;
   }
 }
 
