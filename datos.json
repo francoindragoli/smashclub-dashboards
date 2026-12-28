@@ -1,5 +1,5 @@
 {
-  "generado": "2026-12-28T12:29:23",
+  "generado": "2026-12-28T12:32:45",
   "meses": {
     "enero2026": {
       "label": "Enero 2026",
@@ -5655,17 +5655,20 @@
     },
     "diciembre2026": {
       "label": "Diciembre 2026",
-      "dias": 27,
+      "dias": 26,
       "diasCount": [
         3,
         4,
         4,
-        4,
+        3,
         4,
         4,
         4
       ],
       "rango": "Dic 1-27",
+      "cerrados": [
+        24
+      ],
       "ciudad": {
         "burgers": {
           "Gollum Signature": 496,
