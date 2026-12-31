@@ -26,7 +26,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 
 /* ── MES SELECTOR ── */
 .year-bar{display:flex;justify-content:center;gap:6px;padding:0 16px}
-.year-btn{background:rgba(255,255,255,.07);color:rgba(255,255,255,.65);border:1.5px solid rgba(255,255,255,.2);border-bottom:none;border-radius:12px 12px 0 0;padding:8px 18px;font-family:'Passion One',sans-serif;font-size:16px;letter-spacing:1px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.year-btn{background:rgba(255,255,255,.07);color:rgba(255,255,255,.65);border:1.5px solid rgba(255,255,255,.2);border-bottom:none;border-radius:12px 12px 0 0;padding:8px 24px;font-family:'Passion One',sans-serif;font-size:16px;letter-spacing:1px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .year-btn.active{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.14);color:var(--yellow)}
 .mes-bar{margin:0 12px;padding:12px;background:rgba(255,255,255,.14);border-radius:12px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 .hdr-wrap{padding-bottom:12px}
@@ -317,6 +317,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 
 <!-- ── EVOLUCIÓN ── -->
 <div class="tab-pane" id="tab-evol">
+  <div class="note" id="e-aviso" style="margin:0 0 10px"></div>
   <!-- KPIs anuales -->
   <div class="ev-kpis" id="ev-kpis"></div>
 
@@ -376,8 +377,19 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     <div class="ch-wrap h300"><canvas id="e-btrend"></canvas></div>
   </div>
 
+  <!-- La Puntilla año a año -->
+  <div class="g2">
+    <div class="section"><div class="stitle">La Puntilla: facturación por año</div><div class="ch-wrap h220"><canvas id="y-venta"></canvas></div></div>
+    <div class="section"><div class="stitle">La Puntilla: burgers por año</div><div class="ch-wrap h220"><canvas id="y-unid"></canvas></div></div>
+  </div>
+  <div class="g2">
+    <div class="section"><div class="stitle">La Puntilla: ventas (tickets) por año</div><div class="ch-wrap h220"><canvas id="y-docs"></canvas></div></div>
+    <div class="section"><div class="stitle">La Puntilla: ticket promedio por año</div><div class="ch-wrap h220"><canvas id="y-ticket"></canvas></div></div>
+  </div>
+  <div class="note" style="margin:0 0 14px">Pesos de cada año, sin ajustar por inflación. 2022 arranca el 25 de febrero y 2025 llega hasta el 10 de junio.</div>
+
   <!-- Ranking burgers del mes -->
-  <div class="section">
+  <div class="section" id="e-bdm-section">
     <div class="stitle">Ranking burgers del mes — unidades en el año</div>
     <div class="ch-wrap h300" id="e-bdm-wrap"><canvas id="e-bdm"></canvas></div>
     <div id="e-bdm-table" style="overflow-x:auto;margin-top:12px"></div>
@@ -385,30 +397,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   </div>
 </div>
 
-<!-- ── HISTÓRICO (solo totales anuales) ── -->
-<div class="tab-pane" id="tab-hist">
-  <div class="ev-kpis" id="h-kpis"></div>
-  <div class="note" id="h-aviso" style="margin:0 0 14px"></div>
-  <div class="section">
-    <div class="stitle">Burgers — La Puntilla</div>
-    <div class="ch-wrap" style="height:380px"><canvas id="h-burg"></canvas></div>
-  </div>
-  <div class="g2">
-    <div class="section"><div class="stitle">Facturación año a año</div><div class="ch-wrap h220"><canvas id="h-venta"></canvas></div></div>
-    <div class="section"><div class="stitle">Burgers año a año</div><div class="ch-wrap h220"><canvas id="h-unid"></canvas></div></div>
-  </div>
-  <div class="g2">
-    <div class="section"><div class="stitle">Ventas (tickets) año a año</div><div class="ch-wrap h220"><canvas id="h-docs"></canvas></div></div>
-    <div class="section"><div class="stitle">Ticket promedio año a año</div><div class="ch-wrap h220"><canvas id="h-ticket"></canvas></div></div>
-  </div>
-  <div class="section">
-    <div class="stitle">Detalle por producto, como figura en el sistema</div>
-    <div id="h-tabla" style="overflow-x:auto"></div>
-  </div>
-</div>
-
 <div class="footer" id="footer-info">Smash Club · Mendoza · Generado por Claude</div>
 
+<script src="historico.js?v=1"></script>
 <script>
 // ═══════════════════════════════════════════════════════
 // DATOS — actualizados automáticamente por generar_datos_dashboard.py
@@ -864,13 +855,16 @@ const MESES = {
 };
 // ##MESES_DATA_END##
 
-// ── Histórico La Puntilla (cargado a mano desde capturas del sistema anterior) ──
-// Fuera de los marcadores MESES: el generador no lo pisa. null = cifra no visible.
-const HISTORICO = {
-  2022: { venta: 25084168.02, ventas: 8442, productos: {"Gollum Signature": 4330, "Gollum Signature XL": 8554, "Gollum Signature JR": 65, "John Bacon": 5480, "John Bacon JR": 67, "L.A Americana": 2468, "Cheese Burger": 622, "Sweet Alabama": 1383, "Sweet Alabama JR": 23, "Biggie": 635} },
-  2023: { venta: 96811593.00, ventas: 14192, productos: {"Gollum Signature": 8254, "Gollum Signature XL": 9872, "Gollum Signature JR": 48, "John Bacon": 7193, "John Bacon JR": 54, "Crispy Bliss": 1219, "Crispy Bliss JR": 12, "L.A Americana": 3380, "Cheese Burger": 2587, "Sweet Alabama": 2958, "Sweet Alabama JR": 29, "Biggie": 646, "Cheese CHALLENGE": null} },
-  2024: { venta: 492419551.08, ventas: 26303, productos: {"Gollum Signature": 10184, "Gollum Signature XL": 9361, "Gollum Signature JR": 162, "John Bacon": 9592, "John Bacon JR": 139, "Crispy Bliss": 8583, "Crispy Bliss JR": 116, "L.A Americana": 6745, "Cheese Burger": 5238, "Sweet Alabama": 3614, "Sweet Alabama JR": 37, "Biggie": 881, "Denver": 227, "Pickle City": 73, "Happy Burger": 34, "Burger Cumpleañito": 24} },
-};
+// ── Historia de La Puntilla (historico.js), delante de los meses actuales ──
+// Fuera de los marcadores: el generador mensual no la pisa.
+const SIN_CIUDAD = () => ({burgers:{},jr:0,doble:0,xl:0,total:0,acompanante:{},pan:{},salsa:null,ventaTotal:0,totalDocs:0,ticketPromedio:0,ventaDias:[0,0,0,0,0,0,0],horaLabels:[],horaVentas:[]});
+(function unirHistorico(){
+  const actuales = {...MESES};
+  Object.keys(MESES).forEach(k=>delete MESES[k]);
+  Object.entries(typeof HIST_MESES==='undefined' ? {} : HIST_MESES)
+    .forEach(([k,m])=>{ MESES[k] = {...m, ciudad: SIN_CIUDAD()}; });
+  Object.assign(MESES, actuales);
+})();
 // ═══════════════════════════════════════════════════════
 // ESTADO
 // ═══════════════════════════════════════════════════════
@@ -886,6 +880,7 @@ const _mesKeys = Object.keys(MESES);
 let currentMes = _mesKeys[_mesKeys.length - 1];
 let currentYear = null;   // carpeta abierta (se define en init)
 let currentTab = 'ciudad';
+let tabElegido = 'ciudad';   // última pestaña elegida por el usuario
 let currentSnap = null;   // null = última snapshot (datos principales)
 let charts = {};
 let evolView = 'cons';
@@ -1039,10 +1034,14 @@ function selectCalendarFull() {
 // ═══════════════════════════════════════════════════════
 // TENDENCIAS
 // ═══════════════════════════════════════════════════════
-function getPrevMes(){
-  const keys=Object.keys(MESES), idx=keys.indexOf(currentMes);
-  return idx>0 ? MESES[keys[idx-1]] : null;
+// Mes inmediatamente anterior en el calendario; si no está cargado, no hay comparación
+function claveAnterior(key){
+  const keys=Object.keys(MESES), prev=keys[keys.indexOf(key)-1];
+  if(!prev) return null;
+  const a=getMesYear(prev), b=getMesYear(key);
+  return (b.year*12+b.mes)-(a.year*12+a.mes)===1 ? prev : null;
 }
+function getPrevMes(){ const k=claveAnterior(currentMes); return k?MESES[k]:null; }
 function trendBadge(cur, prev, label='vs mismo período'){
   if(!prev||prev===0) return '';
   const pct=((cur-prev)/prev*100).toFixed(1);
@@ -1070,6 +1069,8 @@ function buildBurgerDelta(loc, prevLoc, elemId){
 // MEDIOS DE PAGO
 // ═══════════════════════════════════════════════════════
 const PAGOS_COLORS = {
+  'MERCADOPAGO':     '#009ee3',
+  'Otros':           '#bbbbbb',
   'PEYA TARJETA':    '#f0943d',
   'PEYA EFECTIVO':   '#f5b97a',
   'MERCADOPAGO QR':  '#009ee3',
@@ -1147,6 +1148,8 @@ function buildFormasPagoConsolidado(c, p) {
 // ═══════════════════════════════════════════════════════
 function fmt(n){ return n>=1e6 ? '$'+(n/1e6).toFixed(1)+'M' : n>=1000 ? '$'+(n/1000).toFixed(0)+'K' : '$'+n; }
 function fmtN(n){ return n.toLocaleString('es-AR'); }
+// Etiquetas de eje en pesos: sirve para montos chicos (años viejos) y grandes
+function ejePesos(v){ return v>=1e6 ? '$'+(v/1e6).toLocaleString('es-AR',{maximumFractionDigits:1})+'M' : v>=1000 ? '$'+Math.round(v/1000)+'K' : '$'+v; }
 function destroyChart(id){ if(charts[id]){ try{charts[id].destroy()}catch(e){} delete charts[id]; } }
 function makeChart(id, cfg){ destroyChart(id); const el=document.getElementById(id); if(!el)return; charts[id]=new Chart(el,cfg); }
 
@@ -1194,7 +1197,7 @@ function barVentas(id, labels, values, color){
     data:{labels, datasets:[{data:values, backgroundColor:color||C.purple,borderRadius:4}]},
     options:{responsive:true, maintainAspectRatio:false,
       plugins:{legend:{display:false}, tooltip:{callbacks:{label:ctx=>' $'+(ctx.parsed.y/1e6).toFixed(2)+'M'}}},
-      scales:{x:{ticks:{color:'#666',font:{size:10}}},y:{ticks:{callback:v=>'$'+(v/1e6).toFixed(0)+'M',color:'#888',font:{size:9}},grid:{color:'rgba(0,0,0,.05)'}}}}
+      scales:{x:{ticks:{color:'#666',font:{size:10}}},y:{ticks:{callback:ejePesos,color:'#888',font:{size:9}},grid:{color:'rgba(0,0,0,.05)'}}}}
   });
 }
 
@@ -1335,7 +1338,7 @@ function computeRangeVentaDias(diasData, from, to, year, mes) {
       ventas[dow] += d.v; counts[dow]++;
     }
   }
-  return ventas.map((v, i) => counts[i] > 0 ? v / counts[i] / 1e6 : 0);
+  return ventas.map((v, i) => counts[i] > 0 ? v / counts[i] : 0);
 }
 
 function buildDiasCalendar(localKey, prefix) {
@@ -1597,8 +1600,9 @@ function buildPuntilla(){
 
   // Tamaños
   if(!loc.sizes_incomplete && (loc.jr > 0 || loc.doble > 0)){
-    donut('p-tam',['JR','Doble','XL'],[loc.jr,loc.doble,loc.xl],[C.green,C.purple,C.yellow]);
-    document.getElementById('p-tam-note').textContent = `JR ${loc.jr} · Doble ${loc.doble} · XL ${loc.xl}`;
+    const comun = MESES[currentMes].soloPuntilla ? 'Regular' : 'Doble';
+    donut('p-tam',['JR',comun,'XL'],[loc.jr,loc.doble,loc.xl],[C.green,C.purple,C.yellow]);
+    document.getElementById('p-tam-note').textContent = `JR ${loc.jr} · ${comun} ${loc.doble} · XL ${loc.xl}`;
     document.getElementById('p-tam-wrap').style.display='block';
     document.getElementById('p-tam-empty').style.display='none';
   } else {
@@ -1715,7 +1719,7 @@ function buildConsolidado(){
       plugins:{legend:{position:'bottom',labels:{font:{size:10},padding:8,boxWidth:10}},
         tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: $${(ctx.parsed.y/1e6).toFixed(2)}M prom.`}}},
       scales:{x:{stacked:false,ticks:{color:'#666',font:{size:9}}},
-              y:{ticks:{callback:v=>'$'+(v/1e6).toFixed(0)+'M',color:'#888',font:{size:9}},grid:{color:'rgba(0,0,0,.05)'}}}}
+              y:{ticks:{callback:ejePesos,color:'#888',font:{size:9}},grid:{color:'rgba(0,0,0,.05)'}}}}
   });
 
   // Horas consolidadas — unir labels
@@ -1761,10 +1765,42 @@ function setEvolView(view, btn){
   buildEvolucion();
 }
 
+const AVISO_ANIO = {
+  2022: 'Solo La Puntilla. El local abrió el 25 de febrero.',
+  2023: 'Solo La Puntilla.',
+  2024: 'Solo La Puntilla.',
+  2025: 'Solo La Puntilla, hasta el 10 de junio: los back ups del sistema anterior terminan ahí.'
+};
+
+// Comparación entre años de La Puntilla (se resalta el año abierto)
+function buildAnioAAnio(){
+  const anios = [...new Set(Object.keys(MESES).map(anioDe))].sort();
+  const res = anios.map(a=>{
+    const suma = campo => mesesDe(a).reduce((s,k)=>s+((MESES[k].puntilla||{})[campo]||0),0);
+    return { venta:suma('ventaTotal'), ventas:suma('totalDocs'), burgers:suma('total') };
+  });
+  const barras = (id, f, formato) => makeChart(id,{type:'bar',data:{labels:anios.map(String),datasets:[{
+      data:res.map(r=>Math.round(f(r))),
+      backgroundColor:anios.map(a=>a===currentYear?C.yellow:C.purple),borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+formato(ctx.parsed.y)}}},
+      scales:{x:{grid:{display:false},ticks:{color:'#666',font:{size:10}}},
+              y:{beginAtZero:true,ticks:{callback:v=>formato(v),color:'#888',font:{size:9}}}}}});
+  barras('y-venta', r=>r.venta, ejePesos);
+  barras('y-unid', r=>r.burgers, fmtN);
+  barras('y-docs', r=>r.ventas, fmtN);
+  barras('y-ticket', r=>r.ventas?r.venta/r.ventas:0, v=>'$'+Math.round(v).toLocaleString('es-AR'));
+}
+
 function buildEvolucion(){
-  const todos = Object.keys(MESES);
+  buildAnioAAnio();
   const keys = mesesDe(currentYear);
-  document.getElementById('footer-info').textContent=`Smash Club · Mendoza · Anual ${currentYear}`;
+  // Años que solo tienen La Puntilla: se fija esa vista y se ocultan las demás
+  const soloP = keys.every(k=>MESES[k].soloPuntilla);
+  const vista = soloP ? 'puntilla' : evolView;
+  document.querySelector('.ev-view-bar').style.display = soloP ? 'none' : '';
+  document.getElementById('e-aviso').textContent = AVISO_ANIO[currentYear] || '';
+  document.getElementById('footer-info').textContent=`Smash Club · Mendoza · Anual ${currentYear}${soloP?' · La Puntilla':''}`;
 
   // Labels abreviados (Ene, Feb, … + año si hay varios)
   const shortMon = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
@@ -1776,20 +1812,20 @@ function buildEvolucion(){
   });
 
   // ── Helpers de datos por vista ──────────────────────────────────────────────
-  // get(k, 'ventaTotal') → valor según evolView
+  // get(k, 'ventaTotal') → valor según la vista
   function get(k, field){
     const m = MESES[k];
-    if(evolView==='ciudad')   return (m.ciudad||{})[field]||0;
-    if(evolView==='puntilla') return (m.puntilla||{})[field]||0;
+    if(vista==='ciudad')   return (m.ciudad||{})[field]||0;
+    if(vista==='puntilla') return (m.puntilla||{})[field]||0;
     return ((m.ciudad||{})[field]||0) + ((m.puntilla||{})[field]||0);
   }
   function getDias(k){ return MESES[k].dias||30; }
   function getTicket(k){
     const m=MESES[k];
-    if(evolView==='ciudad'){
+    if(vista==='ciudad'){
       const d=m.ciudad; return d.totalDocs>0?Math.round(d.ventaTotal/d.totalDocs):0;
     }
-    if(evolView==='puntilla'){
+    if(vista==='puntilla'){
       const d=m.puntilla; return d.totalDocs>0?Math.round(d.ventaTotal/d.totalDocs):0;
     }
     const docs=(m.ciudad.totalDocs||0)+(m.puntilla.totalDocs||0);
@@ -1797,9 +1833,9 @@ function buildEvolucion(){
     return docs>0?Math.round(venta/docs):0;
   }
 
-  const isAmbos = evolView==='ambos';
-  const colorMain = evolView==='puntilla' ? C.green : C.purple;
-  const labelMain = evolView==='ciudad'?'Ciudad':evolView==='puntilla'?'La Puntilla':'Consolidado';
+  const isAmbos = vista==='ambos';
+  const colorMain = vista==='puntilla' ? C.green : C.purple;
+  const labelMain = vista==='ciudad'?'Ciudad':vista==='puntilla'?'La Puntilla':'Consolidado';
 
   // ── KPIs anuales (siempre totales acumulados) ──────────────────────────────
   const kpiEl = document.getElementById('ev-kpis');
@@ -1810,10 +1846,10 @@ function buildEvolucion(){
     const totDias = keys.reduce((s,k)=>(s+(MESES[k].dias||0)),0);
     const ticketAn = totD>0?Math.round(totV/totD):0;
     kpiEl.innerHTML=`
-      <div class="ev-kpi"><div class="ev-kv">${(totV/1e6).toFixed(1)}M</div><div class="ev-kl">Facturación total</div><div class="ev-sub">ambos locales</div></div>
-      <div class="ev-kpi g"><div class="ev-kv">${totB.toLocaleString('es-AR')}</div><div class="ev-kl">Burgers totales</div><div class="ev-sub">ambos locales</div></div>
-      <div class="ev-kpi y"><div class="ev-kv">$${(ticketAn/1000).toFixed(0)}K</div><div class="ev-kl">Ticket promedio</div><div class="ev-sub">consolidado</div></div>
-      <div class="ev-kpi b"><div class="ev-kv">${totD.toLocaleString('es-AR')}</div><div class="ev-kl">Transacciones</div><div class="ev-sub">ambos locales</div></div>
+      <div class="ev-kpi"><div class="ev-kv">${(totV/1e6).toFixed(1)}M</div><div class="ev-kl">Facturación total</div><div class="ev-sub">${soloP?'La Puntilla':'ambos locales'}</div></div>
+      <div class="ev-kpi g"><div class="ev-kv">${totB.toLocaleString('es-AR')}</div><div class="ev-kl">Burgers totales</div><div class="ev-sub">${soloP?'La Puntilla':'ambos locales'}</div></div>
+      <div class="ev-kpi y"><div class="ev-kv">$${(ticketAn/1000).toFixed(0)}K</div><div class="ev-kl">Ticket promedio</div><div class="ev-sub">${soloP?'La Puntilla':'consolidado'}</div></div>
+      <div class="ev-kpi b"><div class="ev-kv">${totD.toLocaleString('es-AR')}</div><div class="ev-kl">Transacciones</div><div class="ev-sub">${soloP?'La Puntilla':'ambos locales'}</div></div>
       <div class="ev-kpi"><div class="ev-kv">${totDias}</div><div class="ev-kl">Días analizados</div><div class="ev-sub">acumulados</div></div>`;
   }
 
@@ -1831,7 +1867,7 @@ function buildEvolucion(){
     responsive:true,maintainAspectRatio:false,
     plugins:{legend:{...(isAmbos?legend2:{display:false})},
       tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: $${(ctx.parsed.y/1e6).toFixed(2)}M`}}},
-    scales:{x:xTicks,y:{...yGrid,ticks:{callback:v=>'$'+(v/1e6).toFixed(0)+'M',color:'#888',font:{size:9}}}}}
+    scales:{x:xTicks,y:{...yGrid,ticks:{callback:ejePesos,color:'#888',font:{size:9}}}}}
   });
 
   // ── 2. Promedio diario de venta ─────────────────────────────────────────────
@@ -1844,7 +1880,7 @@ function buildEvolucion(){
     responsive:true,maintainAspectRatio:false,
     plugins:{legend:{...(isAmbos?legend2:{display:false})},
       tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: $${(ctx.parsed.y/1e6).toFixed(2)}M/día`}}},
-    scales:{x:xTicks,y:{...yGrid,ticks:{callback:v=>'$'+(v/1e6).toFixed(1)+'M',color:'#888',font:{size:9}}}}}
+    scales:{x:xTicks,y:{...yGrid,ticks:{callback:ejePesos,color:'#888',font:{size:9}}}}}
   });
 
   // ── 3. Transacciones por mes ────────────────────────────────────────────────
@@ -1905,9 +1941,9 @@ function buildEvolucion(){
   // Siempre consolidado (Ciudad + Puntilla) normalizado por días
   // Enero se compara contra diciembre del año anterior, si existe
   const burgPorDia = k => ((MESES[k].ciudad.total||0)+(MESES[k].puntilla.total||0))/(getDias(k)||30);
-  const varKeys   = keys.filter(k=>todos.indexOf(k)>0);
+  const varKeys   = keys.filter(k=>claveAnterior(k));
   const varLabels = varKeys.map(k=>labels[keys.indexOf(k)]);
-  const varData   = varKeys.map(k=>+(burgPorDia(k)-burgPorDia(todos[todos.indexOf(k)-1])).toFixed(1));
+  const varData   = varKeys.map(k=>+(burgPorDia(k)-burgPorDia(claveAnterior(k))).toFixed(1));
   const varColors = varData.map(d=>d>=0?C.green+'cc':'#e05a5a99');
   const varBorder = varData.map(d=>d>=0?C.green:'#c0392b');
   makeChart('e-burg-var',{type:'bar',data:{labels:varLabels,datasets:[{
@@ -1963,6 +1999,8 @@ function buildEvolucion(){
     {mes:'Diciembre',  nombre:'Ember',           re:/ember/i}
   ]};
   const BDM = BDM_POR_ANIO[currentYear] || [];
+  // En los años viejos no hubo ranking de burgers del mes: se oculta la sección
+  document.getElementById('e-bdm-section').style.display = (soloP && !BDM.length) ? 'none' : '';
   document.getElementById('e-bdm-wrap').style.display = BDM.length ? '' : 'none';
   document.getElementById('e-bdm-nota').style.display = BDM.length ? '' : 'none';
   if(!BDM.length){
@@ -2015,103 +2053,6 @@ function buildEvolucion(){
 }
 
 // ═══════════════════════════════════════════════════════
-// HISTÓRICO (años sin detalle mensual)
-// ═══════════════════════════════════════════════════════
-const unidadesDe = h => Object.values(h.productos).reduce((s,v)=>s+(v||0),0);
-
-// Totales anuales de La Puntilla: histórico + años con datos mensuales
-function resumenPuntilla(anio){
-  const h = HISTORICO[anio];
-  if(h) return { venta:h.venta, ventas:h.ventas, burgers:unidadesDe(h) };
-  const meses = mesesDe(anio);
-  if(!meses.length) return null;
-  const suma = campo => meses.reduce((s,k)=>s+((MESES[k].puntilla||{})[campo]||0),0);
-  return { venta:suma('ventaTotal'), ventas:suma('totalDocs'), burgers:suma('total') };
-}
-
-function buildHistorico(){
-  const h = HISTORICO[currentYear];
-  const act = resumenPuntilla(currentYear), ant = resumenPuntilla(currentYear-1);
-  const ticket = r => r.venta/r.ventas, porVenta = r => r.burgers/r.ventas;
-  const millones = v => '$'+(v/1e6).toLocaleString('es-AR',{maximumFractionDigits:1})+'M';
-  const pesos = v => '$'+Math.round(v).toLocaleString('es-AR');
-  const kpi = (clase, valor, titulo, f) =>
-    `<div class="ev-kpi ${clase}"><div class="ev-kv">${valor}</div><div class="ev-kl">${titulo}</div>${ant&&f?trendBadge(f(act),f(ant),'vs '+(currentYear-1)):''}</div>`;
-  document.getElementById('h-kpis').innerHTML =
-    kpi('', millones(act.venta), 'Facturación total', r=>r.venta) +
-    kpi('g', fmtN(act.burgers), 'Burgers vendidas', r=>r.burgers) +
-    kpi('y', pesos(ticket(act)), 'Ticket promedio', ticket) +
-    kpi('b', fmtN(act.ventas), 'Ventas (tickets)', r=>r.ventas) +
-    kpi('', porVenta(act).toLocaleString('es-AR',{maximumFractionDigits:1}), 'Burgers por venta', porVenta);
-  document.getElementById('h-aviso').textContent =
-    'Solo La Puntilla. Datos parciales tomados de capturas del sistema anterior: no hay detalle por mes, día, hora ni medio de pago. Los importes son pesos de cada año, sin ajustar por inflación.';
-
-  // Ranking: cada burger con sus tamaños apilados
-  const grupos = {};
-  Object.entries(h.productos).forEach(([nombre,u])=>{
-    if(u==null) return;
-    const m = nombre.match(/^(.*?) (XL|JR)$/);
-    const base = m ? m[1] : nombre, tam = m ? m[2] : 'Regular';
-    (grupos[base] = grupos[base] || {Regular:0,XL:0,JR:0})[tam] += u;
-  });
-  const total = g => g.Regular+g.XL+g.JR;
-  const orden = Object.keys(grupos).sort((a,b)=>total(grupos[b])-total(grupos[a]));
-  makeChart('h-burg',{type:'bar',data:{labels:orden,datasets:[['Regular',C.purple],['XL',C.yellow],['JR',C.green]]
-      .map(([tam,color])=>({label:tam,data:orden.map(b=>grupos[b][tam]),backgroundColor:color,borderRadius:3}))},
-    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{position:'bottom',labels:{font:{size:10},padding:8,boxWidth:10}},
-        tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmtN(ctx.parsed.x)} uds`,
-          footer:items=>'Total: '+fmtN(total(grupos[items[0].label]))+' uds'}},},
-      scales:{x:{stacked:true,ticks:{color:'#888',font:{size:9}}},y:{stacked:true,grid:{display:false},ticks:{color:'#444',font:{size:10},autoSkip:false}}}}});
-
-  // Comparación entre años (se marca el año abierto)
-  const anios = [...new Set([...Object.keys(HISTORICO).map(Number), ...Object.keys(MESES).map(anioDe)])].sort();
-  const todos = []; for(let a=anios[0]; a<=anios[anios.length-1]; a++) todos.push(a);
-  const res = todos.map(resumenPuntilla);
-  const etiquetas = todos.map((a,i)=>res[i]?String(a):`${a} s/d`);
-  const barras = (id, f, formato) => makeChart(id,{type:'bar',data:{labels:etiquetas,datasets:[{
-      data:res.map(r=>r?Math.round(f(r)):null),
-      backgroundColor:todos.map(a=>a===currentYear?C.yellow:C.purple),borderRadius:4}]},
-    options:{responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+formato(ctx.parsed.y)}}},
-      scales:{x:{grid:{display:false},ticks:{color:'#666',font:{size:10}}},
-              y:{beginAtZero:true,ticks:{callback:v=>formato(v),color:'#888',font:{size:9}}}}}});
-  barras('h-venta', r=>r.venta, millones);
-  barras('h-unid', r=>r.burgers, fmtN);
-  barras('h-docs', r=>r.ventas, fmtN);
-  barras('h-ticket', ticket, pesos);
-
-  // Tabla completa: todos los años cargados, con el año abierto resaltado
-  const hist = Object.keys(HISTORICO).map(Number).sort();
-  const nombres = [...new Set(hist.flatMap(a=>Object.keys(HISTORICO[a].productos)))]
-    .sort((a,b)=>(h.productos[b]||0)-(h.productos[a]||0));
-  const celda = 'padding:6px 8px;text-align:right;font-size:12px;border-bottom:1px solid #f0f0f0';
-  const marca = a => a===currentYear ? ';background:#fdf6d3;font-weight:700' : '';
-  const valor = (a,n) => !(n in HISTORICO[a].productos) ? '—' : HISTORICO[a].productos[n]==null ? 's/d' : fmtN(HISTORICO[a].productos[n]);
-  document.getElementById('h-tabla').innerHTML =
-    `<table style="width:100%;border-collapse:collapse"><thead><tr><th style="${celda};text-align:left">Producto</th>`+
-    hist.map(a=>`<th style="${celda}${marca(a)}">${a}</th>`).join('')+`</tr></thead><tbody>`+
-    nombres.map(n=>`<tr><td style="${celda};text-align:left">${n}</td>`+hist.map(a=>`<td style="${celda}${marca(a)}">${valor(a,n)}</td>`).join('')+`</tr>`).join('')+
-    `<tr><td style="${celda};text-align:left;font-weight:700;border-top:2px solid #412d7d">Total</td>`+
-    hist.map(a=>`<td style="${celda};font-weight:700;border-top:2px solid #412d7d${marca(a)}">${fmtN(unidadesDe(HISTORICO[a]))}</td>`).join('')+
-    `</tr></tbody></table>`+
-    `<div class="note">s/d: el producto figura en el gráfico del sistema pero la cifra quedó fuera de la captura (no suma en el total). —: no aparece ese año.</div>`;
-
-  document.getElementById('footer-info').textContent=`Smash Club · Mendoza · Anual ${currentYear} · La Puntilla`;
-}
-
-function mostrarHistorico(){
-  currentTab = 'hist';
-  renderNav();
-  document.getElementById('tabBar').style.display='none';
-  document.getElementById('kpis').style.display='none';
-  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
-  document.getElementById('tab-hist').classList.add('active');
-  Object.keys(charts).forEach(id=>destroyChart(id));
-  buildHistorico();
-}
-
-// ═══════════════════════════════════════════════════════
 // NAVEGACIÓN
 // ═══════════════════════════════════════════════════════
 function buildTab(tab){
@@ -2126,6 +2067,7 @@ function switchTab(tab, btn){
   document.getElementById('tab-'+tab).classList.add('active');
   btn.classList.add('active');
   currentTab = tab;
+  tabElegido = tab;
   updateKPIs();
   buildTab(tab);
 }
@@ -2160,14 +2102,13 @@ function changeMes(key){
   if(anualBtn) anualBtn.classList.remove('active');
   // Restaurar tab-bar y KPIs si estaban ocultos (venimos de vista anual)
   const tb = document.getElementById('tabBar');
-  if(tb) tb.style.display='';
+  const solo = !!MESES[key].soloPuntilla;   // años sin local Ciudad
+  if(tb) tb.style.display = solo ? 'none' : '';
   const kpisEl = document.getElementById('kpis');
   if(kpisEl) kpisEl.style.display='';
-  // Si estábamos en vista anual, volver al último tab de mes
-  if(currentTab==='evol'||currentTab==='hist') currentTab='ciudad';
-  // Ocultar las vistas anuales, mostrar el tab actual
-  document.getElementById('tab-evol').classList.remove('active');
-  document.getElementById('tab-hist').classList.remove('active');
+  currentTab = solo ? 'puntilla' : tabElegido;
+  // Mostrar solo el tab actual
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.textContent.toLowerCase().includes(currentTab==='ciudad'?'ciudad':currentTab==='puntilla'?'puntilla':'cons')));
   document.getElementById('tab-'+currentTab).classList.add('active');
   // Actualizar botones de mes
@@ -2193,15 +2134,10 @@ function nombrePastilla(m){
 }
 
 function renderNav(){
-  const anios = [...new Set([...Object.keys(HISTORICO).map(Number), ...Object.keys(MESES).map(anioDe)])].sort();
+  const anios = [...new Set(Object.keys(MESES).map(anioDe))];
   document.getElementById('yearBar').innerHTML = anios.map(a=>
     `<button class="year-btn${a===currentYear?' active':''}" onclick="changeYear(${a})">${a===currentYear?'📂':'📁'} ${a}</button>`
   ).join('');
-  // Años históricos: solo hay vista anual
-  if(HISTORICO[currentYear]){
-    document.getElementById('mesBar').innerHTML = `<button class="mes-btn mes-anual-btn active">📈 Anual</button>`;
-    return;
-  }
   document.getElementById('mesBar').innerHTML = mesesDe(currentYear).map(key=>
     `<button class="mes-btn${key===currentMes&&currentTab!=='evol'?' active':''}" data-mes="${key}" onclick="changeMes('${key}')">${nombrePastilla(MESES[key])}</button>`
   ).join('') + `<button class="mes-btn mes-anual-btn${currentTab==='evol'?' active':''}" id="mes-anual-btn" onclick="switchToAnual()">📈 Anual</button>`;
@@ -2210,7 +2146,6 @@ function renderNav(){
 function changeYear(anio){
   if(anio===currentYear) return;
   currentYear = anio;
-  if(HISTORICO[anio]){ mostrarHistorico(); return; }
   const meses = mesesDe(anio), ultimo = meses[meses.length-1];
   const enAnual = currentTab==='evol';
   currentMes = ultimo;
