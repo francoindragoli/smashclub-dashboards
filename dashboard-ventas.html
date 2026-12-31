@@ -25,7 +25,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .hdr small{font-size:11px;color:rgba(255,255,255,.65);letter-spacing:1.5px;text-transform:uppercase;display:block;margin:3px 0 14px}
 
 /* ── MES SELECTOR ── */
-.mes-bar{padding:0 16px 10px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.year-bar{display:flex;justify-content:center;gap:6px;padding:0 16px}
+.year-btn{background:rgba(255,255,255,.07);color:rgba(255,255,255,.65);border:1.5px solid rgba(255,255,255,.2);border-bottom:none;border-radius:12px 12px 0 0;padding:8px 24px;font-family:'Passion One',sans-serif;font-size:16px;letter-spacing:1px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.year-btn.active{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.14);color:var(--yellow)}
+.mes-bar{margin:0 12px;padding:12px;background:rgba(255,255,255,.14);border-radius:12px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.hdr-wrap{padding-bottom:12px}
 .mes-btn{background:rgba(255,255,255,.15);color:#fff;border:1.5px solid rgba(255,255,255,.3);border-radius:20px;padding:7px 18px;font-size:13px;font-weight:700;cursor:pointer;transition:.2s;-webkit-tap-highlight-color:transparent}
 .mes-btn.active{background:var(--yellow);color:var(--purple);border-color:var(--yellow)}
 /* ── SNAP BAR (disabled — future day filter) ── */
@@ -126,6 +130,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     <h1>🍔 SMASH CLUB</h1>
     <small>Dashboard de Ventas</small>
   </div>
+  <div class="year-bar" id="yearBar"></div>
   <div class="mes-bar" id="mesBar"></div>
   <div class="snap-bar" id="snapBar" style="display:none"></div>
 </div>
@@ -374,9 +379,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   <!-- Ranking burgers del mes -->
   <div class="section">
     <div class="stitle">Ranking burgers del mes — unidades en el año</div>
-    <div class="ch-wrap h300"><canvas id="e-bdm"></canvas></div>
+    <div class="ch-wrap h300" id="e-bdm-wrap"><canvas id="e-bdm"></canvas></div>
     <div id="e-bdm-table" style="overflow-x:auto;margin-top:12px"></div>
-    <div style="font-size:11px;color:#888;margin-top:8px">Incluye unidades vendidas en los días previos/posteriores a su mes. <span id="e-bdm-parcial"></span>Excluye versiones Biggie.</div>
+    <div id="e-bdm-nota" style="font-size:11px;color:#888;margin-top:8px">Incluye unidades vendidas en los días previos/posteriores a su mes. <span id="e-bdm-parcial"></span>Excluye versiones Biggie.</div>
   </div>
 </div>
 
@@ -796,7 +801,7 @@ const MESES = {
         }
       },
       diciembre2026: {
-        label: 'Diciembre 2026', rango: 'Dic 1-31', dias: 29, diasCount: [4, 5, 5, 3, 4, 4, 4],
+        label: 'Diciembre 2026', rango: null, dias: 29, diasCount: [4, 5, 5, 3, 4, 4, 4],
         cerrados: [24, 31],
         ciudad: {
           burgers: {'Gollum Signature':559, 'Crispy Bliss':534, 'Ember':373, 'L.A Americana':348, 'John Bacon':326, 'Cheese Burger':261, 'Sweet Alabama':133, 'Biggie':93, 'BURGER HAWAIANA GARDENIA':23, 'BURGER FRANCESA GARDENIA':14, 'BURGER MEDIO ORIENTE GARDENIA':13, 'Denver':12, 'La Mantequish':3},
@@ -849,6 +854,7 @@ const C = {purple:'#412d7d',yellow:'#f6d01e',green:'#6ebd89',red:'#e05a5a',orang
 
 const _mesKeys = Object.keys(MESES);
 let currentMes = _mesKeys[_mesKeys.length - 1];
+let currentYear = null;   // carpeta abierta (se define en init)
 let currentTab = 'ciudad';
 let currentSnap = null;   // null = última snapshot (datos principales)
 let charts = {};
@@ -1726,7 +1732,9 @@ function setEvolView(view, btn){
 }
 
 function buildEvolucion(){
-  const keys = Object.keys(MESES);
+  const todos = Object.keys(MESES);
+  const keys = mesesDe(currentYear);
+  document.getElementById('footer-info').textContent=`Smash Club · Mendoza · Anual ${currentYear}`;
 
   // Labels abreviados (Ene, Feb, … + año si hay varios)
   const shortMon = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
@@ -1865,12 +1873,11 @@ function buildEvolucion(){
 
   // ── 7. Variación de burgers vs mes anterior ─────────────────────────────────
   // Siempre consolidado (Ciudad + Puntilla) normalizado por días
-  const burgPorDiaAll = keys.map(k=>{
-    const dias=getDias(k)||30;
-    return +((MESES[k].ciudad.total||0)+(MESES[k].puntilla.total||0)).toFixed(0)/dias;
-  });
-  const varLabels = keys.slice(1).map(k=>labels[keys.indexOf(k)]);
-  const varData   = keys.slice(1).map((_,i)=>+(burgPorDiaAll[i+1]-burgPorDiaAll[i]).toFixed(1));
+  // Enero se compara contra diciembre del año anterior, si existe
+  const burgPorDia = k => ((MESES[k].ciudad.total||0)+(MESES[k].puntilla.total||0))/(getDias(k)||30);
+  const varKeys   = keys.filter(k=>todos.indexOf(k)>0);
+  const varLabels = varKeys.map(k=>labels[keys.indexOf(k)]);
+  const varData   = varKeys.map(k=>+(burgPorDia(k)-burgPorDia(todos[todos.indexOf(k)-1])).toFixed(1));
   const varColors = varData.map(d=>d>=0?C.green+'cc':'#e05a5a99');
   const varBorder = varData.map(d=>d>=0?C.green:'#c0392b');
   makeChart('e-burg-var',{type:'bar',data:{labels:varLabels,datasets:[{
@@ -1914,7 +1921,7 @@ function buildEvolucion(){
   });
 
   // ── 9. Ranking burgers del mes (Ciudad + Puntilla, todo el año) ─────────────
-  const BDM = [
+  const BDM_POR_ANIO = { 2026: [
     {mes:'Abril',      nombre:'Hot Honey Ranch', re:/hot honey/i},
     {mes:'Mayo',       nombre:'7th Street',      re:/7th/i},
     {mes:'Junio',      nombre:'Emmy',            re:/emmy/i},
@@ -1924,11 +1931,22 @@ function buildEvolucion(){
     {mes:'Octubre',    nombre:'Fat Fil A',       re:/fat fil/i},
     {mes:'Noviembre',  nombre:'La Mantequish',   re:/mantequ/i},
     {mes:'Diciembre',  nombre:'Ember',           re:/ember/i}
-  ];
-  const sumLoc = (loc,re)=>keys.reduce((s,k)=>s+Object.entries((MESES[k][loc]||{}).burgers||{})
-    .filter(([n])=>!/biggie/i.test(n)&&re.test(n)).reduce((a,[,v])=>a+v,0),0);
+  ]};
+  const BDM = BDM_POR_ANIO[currentYear] || [];
+  document.getElementById('e-bdm-wrap').style.display = BDM.length ? '' : 'none';
+  document.getElementById('e-bdm-nota').style.display = BDM.length ? '' : 'none';
+  if(!BDM.length){
+    destroyChart('e-bdm');
+    document.getElementById('e-bdm-table').innerHTML =
+      `<div class="no-data">Todavía no hay burgers del mes cargadas para ${currentYear}</div>`;
+    return;
+  }
+  // La de diciembre puede seguir vendiéndose en enero siguiente (y la de enero empezar en diciembre)
+  const vecino = b => b.mes==='Diciembre' ? `enero${currentYear+1}` : b.mes==='Enero' ? `diciembre${currentYear-1}` : null;
+  const sumLoc = (loc,b)=>[...keys, vecino(b)].filter(k=>k&&MESES[k]).reduce((s,k)=>s+Object.entries((MESES[k][loc]||{}).burgers||{})
+    .filter(([n])=>!/biggie/i.test(n)&&b.re.test(n)).reduce((a,[,v])=>a+v,0),0);
   const bdm = BDM.map(b=>{
-    const c=sumLoc('ciudad',b.re), p=sumLoc('puntilla',b.re);
+    const c=sumLoc('ciudad',b), p=sumLoc('puntilla',b);
     const kMes = keys.find(k=>MESES[k].label.toLowerCase().startsWith(b.mes.toLowerCase()));
     const enMes = kMes ? Object.entries(MESES[kMes].ciudad.burgers||{}).concat(Object.entries(MESES[kMes].puntilla.burgers||{}))
       .filter(([n])=>b.re.test(n)).reduce((a,[,v])=>a+v,0) : 0;
@@ -2036,11 +2054,39 @@ function changeMes(key){
 // ═══════════════════════════════════════════════════════
 // INIT
 // ═══════════════════════════════════════════════════════
+// Carpetas por año: cada una agrupa sus meses y su vista Anual
+const anioDe = k => getMesYear(k).year;
+const mesesDe = anio => Object.keys(MESES).filter(k=>anioDe(k)===anio);
+
+// Solo el nombre del mes; si está incompleto se agrega hasta qué día ("Enero 1-15")
+function nombrePastilla(m){
+  const nombre = m.label.replace(/\s+\d{4}$/,'');
+  return m.rango ? `${nombre} ${m.rango.replace(/^\D+/,'')}` : nombre;
+}
+
+function renderNav(){
+  const anios = [...new Set(Object.keys(MESES).map(anioDe))];
+  document.getElementById('yearBar').innerHTML = anios.map(a=>
+    `<button class="year-btn${a===currentYear?' active':''}" onclick="changeYear(${a})">${a===currentYear?'📂':'📁'} ${a}</button>`
+  ).join('');
+  document.getElementById('mesBar').innerHTML = mesesDe(currentYear).map(key=>
+    `<button class="mes-btn${key===currentMes&&currentTab!=='evol'?' active':''}" data-mes="${key}" onclick="changeMes('${key}')">${nombrePastilla(MESES[key])}</button>`
+  ).join('') + `<button class="mes-btn mes-anual-btn${currentTab==='evol'?' active':''}" id="mes-anual-btn" onclick="switchToAnual()">📈 Anual</button>`;
+}
+
+function changeYear(anio){
+  if(anio===currentYear) return;
+  currentYear = anio;
+  const meses = mesesDe(anio), ultimo = meses[meses.length-1];
+  const enAnual = currentTab==='evol';
+  currentMes = ultimo;
+  renderNav();
+  if(enAnual) switchToAnual(); else changeMes(ultimo);
+}
+
 function init(){
-  const mesBar = document.getElementById('mesBar');
-  mesBar.innerHTML = Object.entries(MESES).map(([key,m])=>
-    `<button class="mes-btn${key===currentMes?' active':''}" data-mes="${key}" onclick="changeMes('${key}')">${m.rango||m.label}</button>`
-  ).join('') + `<button class="mes-btn mes-anual-btn" id="mes-anual-btn" onclick="switchToAnual()">📈 Anual</button>`;
+  currentYear = anioDe(currentMes);
+  renderNav();
   buildCalendar(MESES[currentMes]);
   updateKPIs();
   buildCiudad();
