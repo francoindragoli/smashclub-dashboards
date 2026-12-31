@@ -1837,20 +1837,21 @@ function buildEvolucion(){
   const colorMain = vista==='puntilla' ? C.green : C.purple;
   const labelMain = vista==='ciudad'?'Ciudad':vista==='puntilla'?'La Puntilla':'Consolidado';
 
-  // ── KPIs anuales (siempre totales acumulados) ──────────────────────────────
+  // ── KPIs anuales: del local elegido; Consolidado y Ambos muestran la suma ──
   const kpiEl = document.getElementById('ev-kpis');
   if(kpiEl){
-    const totV  = keys.reduce((s,k)=>(s+(MESES[k].ciudad.ventaTotal||0)+(MESES[k].puntilla.ventaTotal||0)),0);
-    const totB  = keys.reduce((s,k)=>(s+(MESES[k].ciudad.total||0)+(MESES[k].puntilla.total||0)),0);
-    const totD  = keys.reduce((s,k)=>(s+(MESES[k].ciudad.totalDocs||0)+(MESES[k].puntilla.totalDocs||0)),0);
+    const totV  = keys.reduce((s,k)=>s+get(k,'ventaTotal'),0);
+    const totB  = keys.reduce((s,k)=>s+get(k,'total'),0);
+    const totD  = keys.reduce((s,k)=>s+get(k,'totalDocs'),0);
     const totDias = keys.reduce((s,k)=>(s+(MESES[k].dias||0)),0);
     const ticketAn = totD>0?Math.round(totV/totD):0;
+    const deQuien = vista==='ciudad'?'Ciudad':vista==='puntilla'?'La Puntilla':'ambos locales';
     kpiEl.innerHTML=`
-      <div class="ev-kpi"><div class="ev-kv">${(totV/1e6).toFixed(1)}M</div><div class="ev-kl">Facturación total</div><div class="ev-sub">${soloP?'La Puntilla':'ambos locales'}</div></div>
-      <div class="ev-kpi g"><div class="ev-kv">${totB.toLocaleString('es-AR')}</div><div class="ev-kl">Burgers totales</div><div class="ev-sub">${soloP?'La Puntilla':'ambos locales'}</div></div>
-      <div class="ev-kpi y"><div class="ev-kv">$${(ticketAn/1000).toFixed(0)}K</div><div class="ev-kl">Ticket promedio</div><div class="ev-sub">${soloP?'La Puntilla':'consolidado'}</div></div>
-      <div class="ev-kpi b"><div class="ev-kv">${totD.toLocaleString('es-AR')}</div><div class="ev-kl">Transacciones</div><div class="ev-sub">${soloP?'La Puntilla':'ambos locales'}</div></div>
-      <div class="ev-kpi"><div class="ev-kv">${totDias}</div><div class="ev-kl">Días analizados</div><div class="ev-sub">acumulados</div></div>`;
+      <div class="ev-kpi"><div class="ev-kv">${(totV/1e6).toFixed(1)}M</div><div class="ev-kl">Facturación total</div><div class="ev-sub">${deQuien}</div></div>
+      <div class="ev-kpi g"><div class="ev-kv">${totB.toLocaleString('es-AR')}</div><div class="ev-kl">Burgers totales</div><div class="ev-sub">${deQuien}</div></div>
+      <div class="ev-kpi y"><div class="ev-kv">$${(ticketAn/1000).toFixed(0)}K</div><div class="ev-kl">Ticket promedio</div><div class="ev-sub">${deQuien}</div></div>
+      <div class="ev-kpi b"><div class="ev-kv">${totD.toLocaleString('es-AR')}</div><div class="ev-kl">Transacciones</div><div class="ev-sub">${deQuien}</div></div>
+      <div class="ev-kpi"><div class="ev-kv">${totDias}</div><div class="ev-kl">Días analizados</div><div class="ev-sub">${deQuien}</div></div>`;
   }
 
   // ── Opciones de escala reutilizables ────────────────────────────────────────
