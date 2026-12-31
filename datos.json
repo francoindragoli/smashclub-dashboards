@@ -1,5 +1,5 @@
 {
-  "generado": "2026-12-28T12:49:59",
+  "generado": "2026-12-31T12:40:37",
   "meses": {
     "enero2026": {
       "label": "Enero 2026",
@@ -5655,60 +5655,61 @@
     },
     "diciembre2026": {
       "label": "Diciembre 2026",
-      "dias": 26,
+      "dias": 29,
       "diasCount": [
-        3,
         4,
-        4,
+        5,
+        5,
         3,
         4,
         4,
         4
       ],
-      "rango": "Dic 1-27",
+      "rango": "Dic 1-31",
       "cerrados": [
-        24
+        24,
+        31
       ],
       "ciudad": {
         "burgers": {
-          "Gollum Signature": 496,
-          "Crispy Bliss": 495,
-          "Ember": 354,
-          "L.A Americana": 310,
-          "John Bacon": 290,
-          "Cheese Burger": 233,
-          "Sweet Alabama": 122,
-          "Biggie": 83,
+          "Gollum Signature": 559,
+          "Crispy Bliss": 534,
+          "Ember": 373,
+          "L.A Americana": 348,
+          "John Bacon": 326,
+          "Cheese Burger": 261,
+          "Sweet Alabama": 133,
+          "Biggie": 93,
           "BURGER HAWAIANA GARDENIA": 23,
           "BURGER FRANCESA GARDENIA": 14,
           "BURGER MEDIO ORIENTE GARDENIA": 13,
           "Denver": 12,
           "La Mantequish": 3
         },
-        "jr": 1057,
-        "doble": 1225,
-        "xl": 51,
-        "total": 2448,
+        "jr": 1168,
+        "doble": 1334,
+        "xl": 55,
+        "total": 2692,
         "acompanante": {
-          "Con Papas": 2235,
-          "Sin Papas": 194,
-          "Aros de Cebolla": 19
+          "Con Papas": 2451,
+          "Sin Papas": 215,
+          "Aros de Cebolla": 20
         },
         "pan": {
-          "Pan Regular": 2318,
-          "Pan Sin Gluten": 120
+          "Pan Regular": 2539,
+          "Pan Sin Gluten": 138
         },
         "salsa": {
-          "Salsa CDL": 274,
-          "Cebolla Caramelizada": 195
+          "Salsa CDL": 310,
+          "Cebolla Caramelizada": 220
         },
-        "ventaTotal": 53005894,
-        "totalDocs": 1873,
-        "ticketPromedio": 28299,
+        "ventaTotal": 58219933,
+        "totalDocs": 2046,
+        "ticketPromedio": 28455,
         "ventaDias": [
-          6230955,
-          6283026,
-          7402218,
+          7587785,
+          8138050,
+          9404403,
           6712676,
           9473550,
           8513356,
@@ -5733,49 +5734,49 @@
           "0h"
         ],
         "horaVentas": [
-          0.06,
+          0.091,
           0.113,
-          0.603,
-          2.231,
-          4.936,
-          3.689,
-          2.364,
-          1.338,
-          0.969,
-          0.464,
-          0.842,
-          4.214,
-          11.644,
-          13.759,
-          5.342,
-          0.437
+          0.626,
+          2.419,
+          5.458,
+          4.015,
+          2.528,
+          1.56,
+          1.006,
+          0.521,
+          0.959,
+          4.89,
+          12.598,
+          14.934,
+          6.024,
+          0.477
         ],
         "biggie": {
-          "Gollum": 13,
-          "Sweet Alabama": 8,
-          "Cheese Burger": 9,
-          "L.A Americana": 27,
-          "Crispy Bliss": 15
+          "Gollum": 15,
+          "Sweet Alabama": 10,
+          "Cheese Burger": 10,
+          "L.A Americana": 30,
+          "Crispy Bliss": 17
         },
         "sanguches": {
-          "Joven": 53,
-          "Crudeli": 21
+          "Joven": 61,
+          "Crudeli": 24
         },
         "tostados": {
-          "Lomito Y Huevo": 41,
-          "Lomito Bacon Tomate Y Huevo": 22,
-          "Lomito Lechuga Y Tomate": 13,
+          "Lomito Y Huevo": 46,
+          "Lomito Bacon Tomate Y Huevo": 23,
+          "Lomito Lechuga Y Tomate": 15,
           "Lomito": 8,
           "Bacon Y Tomate": 6
         },
         "formasPago": {
-          "PEYA TARJETA": 26311430,
-          "MERCADOPAGO QR": 12238710,
-          "EFECTIVO": 5152070,
-          "PEYA EFECTIVO": 2890678,
-          "CREDITO": 2886050,
-          "DEBITO": 1401595,
-          "MASDELIVERY": 620200,
+          "PEYA TARJETA": 29142325,
+          "MERCADOPAGO QR": 13579220,
+          "EFECTIVO": 5368330,
+          "PEYA EFECTIVO": 3242052,
+          "CREDITO": 3129050,
+          "DEBITO": 1503795,
+          "MASDELIVERY": 750000,
           "Tarjeta de Credito Supervielle": 551900,
           "Tarjeta de Credito Frances (Open Pay)": 547800,
           "MASDELIVERY EFT": 353380,
@@ -5938,46 +5939,64 @@
             "v": 2135632,
             "docs": 75,
             "b": 102
+          },
+          {
+            "d": 28,
+            "v": 1356830,
+            "docs": 49,
+            "b": 64
+          },
+          {
+            "d": 29,
+            "v": 1855024,
+            "docs": 59,
+            "b": 86
+          },
+          {
+            "d": 30,
+            "v": 2002185,
+            "docs": 65,
+            "b": 94
           }
         ]
       },
       "puntilla": {
         "burgers": {
-          "Crispy Bliss": 1328,
-          "Gollum Signature": 1189,
-          "Ember": 960,
-          "John Bacon": 803,
-          "L.A Americana": 754,
-          "Cheese Burger": 683,
-          "Sweet Alabama": 289,
-          "Biggie": 114,
-          "Denver": 58,
+          "Crispy Bliss": 1449,
+          "Gollum Signature": 1314,
+          "Ember": 1040,
+          "John Bacon": 892,
+          "L.A Americana": 840,
+          "Cheese Burger": 774,
+          "Sweet Alabama": 320,
+          "Biggie": 126,
+          "Denver": 63,
           "La Mantequish": 9
         },
-        "jr": 2287,
-        "doble": 3353,
-        "xl": 190,
-        "total": 6187,
+        "jr": 2531,
+        "doble": 3699,
+        "xl": 210,
+        "total": 6827,
         "acompanante": {
-          "Con Papas": 5715,
-          "Sin Papas": 372,
-          "Aros de Cebolla": 35
+          "Con Papas": 6304,
+          "Sin Papas": 410,
+          "Aros de Cebolla": 45
         },
         "pan": {
-          "Pan Regular": 5829,
-          "Pan Sin Gluten": 247
+          "Pan Regular": 6439,
+          "Pan Sin Gluten": 271
         },
         "salsa": {
-          "Salsa CDL": 812,
-          "Cebolla Caramelizada": 301
+          "Salsa CDL": 892,
+          "Cebolla Caramelizada": 339
         },
-        "ventaTotal": 116339269,
-        "totalDocs": 3262,
-        "ticketPromedio": 35665,
+        "ventaTotal": 128424198,
+        "totalDocs": 3609,
+        "ticketPromedio": 35584,
         "ventaDias": [
-          12481026,
-          14440157,
-          14998073,
+          16057782,
+          18492897,
+          19453506,
           11535190,
           21516123,
           20715361,
@@ -6004,47 +6023,48 @@
         "horaVentas": [
           0.027,
           0.494,
-          2.65,
-          8.184,
-          6.466,
-          3.586,
-          2.197,
-          0.748,
-          1.009,
-          2.099,
-          7.161,
-          29.377,
-          31.051,
-          16.342,
-          4.328,
+          2.951,
+          8.827,
+          7.155,
+          4.115,
+          2.32,
+          0.806,
+          1.115,
+          2.134,
+          7.984,
+          32.606,
+          34.163,
+          18.619,
+          4.487,
           0.621
         ],
         "biggie": {
-          "Gollum": 19,
-          "Sweet Alabama": 14,
-          "Cheese Burger": 8,
-          "L.A Americana": 40,
-          "Crispy Bliss": 23
+          "Gollum": 20,
+          "Sweet Alabama": 16,
+          "Cheese Burger": 9,
+          "L.A Americana": 45,
+          "Crispy Bliss": 24
         },
         "sanguches": null,
         "tostados": {
           "Lomito Y Huevo": 24,
           "Lomito": 15,
-          "Bacon Y Tomate": 8,
-          "Lomito Lechuga Y Tomate": 2
+          "Bacon Y Tomate": 11,
+          "Lomito Lechuga Y Tomate": 2,
+          "Lomito Bacon Tomate Y Huevo": 1
         },
         "formasPago": {
-          "PEYA TARJETA": 44695143,
-          "MERCADOPAGO QR": 32310115,
-          "EFECTIVO": 17923229,
-          "DEBITO": 5020020,
-          "PEYA EFECTIVO": 4761028,
-          "CREDITO": 4043605,
-          "MASDELIVERY EFT": 3552650,
-          "MASDELIVERY": 2377400,
-          "Tarjeta de Credito Supervielle": 925500,
-          "Tarjeta de Credito Frances (Open Pay)": 540300,
-          "MERCADOPAGO MANUAL": 189700
+          "PEYA TARJETA": 49429515,
+          "MERCADOPAGO QR": 35371840,
+          "EFECTIVO": 19614344,
+          "DEBITO": 5579420,
+          "PEYA EFECTIVO": 5406645,
+          "CREDITO": 4502405,
+          "MASDELIVERY EFT": 3873050,
+          "MASDELIVERY": 2612700,
+          "Tarjeta de Credito Supervielle": 996700,
+          "Tarjeta de Credito Frances (Open Pay)": 826800,
+          "MERCADOPAGO MANUAL": 210200
         },
         "diasData": [
           {
@@ -6202,6 +6222,24 @@
             "v": 4928853,
             "docs": 130,
             "b": 274
+          },
+          {
+            "d": 28,
+            "v": 3576756,
+            "docs": 105,
+            "b": 189
+          },
+          {
+            "d": 29,
+            "v": 4052740,
+            "docs": 117,
+            "b": 212
+          },
+          {
+            "d": 30,
+            "v": 4455433,
+            "docs": 125,
+            "b": 239
           }
         ]
       }
